@@ -124,8 +124,13 @@ export const getCurrentUserStatus = async (uid: string): Promise<UserStatus> => 
 
     const userData = userDoc.data();
     const status = userData.status as UserStatus | undefined;
+    const hasIdSubmission =
+      Boolean(userData.idPhotoURL) ||
+      Boolean(userData.idPhotoURLFront) ||
+      Boolean(userData.idPhotoURLBack) ||
+      Boolean(userData.selfieCompleted);
 
-    if (!userData.idPhotoURL && status !== 'verified') {
+    if (!hasIdSubmission && status !== 'verified') {
       return 'needs_id';
     }
 

@@ -18,14 +18,9 @@ import {
 import { Ionicons } from "@expo/vector-icons";
 import * as Location from "expo-location";
 import { useThemeMode } from "../theme";
-import {
-  collection,
-  query,
-  orderBy,
-  onSnapshot,
-} from "firebase/firestore";
+import { collection, query, orderBy, onSnapshot } from "firebase/firestore";
 import { db } from "../../services/firebase";
-import { useRouter } from "expo-router";
+import { useRouter, useLocalSearchParams } from "expo-router";
 import { registerPushToken } from "../../services/notificationService";
 import { useAuthUid } from "../hooks/useAuthUid";
 import { useUnreadNotifications } from "../hooks/useUnreadNotifications";
@@ -69,6 +64,7 @@ export default function HomeTab() {
   const { theme } = useThemeMode();
   const styles = useMemo(() => getStyles(theme), [theme]);
   const [search, setSearch] = useState("");
+  const params = useLocalSearchParams<{ searchQuery?: string }>();
   const router = useRouter();
   const [selectedCategory, setSelectedCategory] = useState("all");
   const [selectedLocation, setSelectedLocation] = useState("All Locations");
@@ -85,6 +81,16 @@ export default function HomeTab() {
   const [sortBy, setSortBy] = useState<SortId>("newest");
   const [sortModalVisible, setSortModalVisible] = useState(false);
   const [slideAnim] = useState(() => new Animated.Value(SCREEN_HEIGHT));
+
+  useEffect(() => {
+    const nextSearch = Array.isArray(params.searchQuery)
+      ? params.searchQuery[0]
+      : params.searchQuery;
+
+    if (nextSearch) {
+      setSearch(nextSearch);
+    }
+  }, [params.searchQuery]);
 
   const openSortModal = () => {
     setSortModalVisible(true);
@@ -133,13 +139,22 @@ export default function HomeTab() {
   }, []);
 
   const filtered = useMemo(() => {
+    const normalizedSearch = search.trim().toLowerCase();
+
     let result = listings.filter((item) => {
       const matchesCategory =
         selectedCategory === "all" ||
         item.category === selectedCategory.toLowerCase();
-      const matchesSearch = item.title
-        ?.toLowerCase()
-        .includes(search.toLowerCase());
+      const searchableText = [
+        item.title,
+        item.description,
+        item.category,
+        item.location,
+      ]
+        .filter(Boolean)
+        .join(" ")
+        .toLowerCase();
+      const matchesSearch = !normalizedSearch || searchableText.includes(normalizedSearch);
       const matchesLocation =
         selectedLocation === "All Locations" ||
         item.location === selectedLocation;
@@ -248,7 +263,6 @@ export default function HomeTab() {
                 color="#0f766e"
               />
             </TouchableOpacity>
-            <Text style={styles.headerTitle}>The MarketPlace</Text>
           </View>
 
           <TouchableOpacity
@@ -256,7 +270,11 @@ export default function HomeTab() {
             onPress={() => router.push("/notifications" as any)}
             activeOpacity={0.8}
           >
-            <Ionicons name="notifications-outline" size={24} color={theme.text} />
+            <Ionicons
+              name="notifications-outline"
+              size={24}
+              color={theme.text}
+            />
             {unreadCount > 0 && (
               <View style={styles.badge}>
                 <Text style={styles.badgeText}>
@@ -556,9 +574,11 @@ export default function HomeTab() {
 }
 
 const getStyles = (theme: any) => {
-  const isDark = theme.background === '#061224';
+  const isDark = theme.background === "#061224";
   const glassBg = isDark ? "rgba(11,29,54,0.88)" : "rgba(255,255,255,0.82)";
-  const glassBorder = isDark ? "rgba(91,183,255,0.18)" : "rgba(203,213,225,0.92)";
+  const glassBorder = isDark
+    ? "rgba(91,183,255,0.18)"
+    : "rgba(203,213,225,0.92)";
   const glassShadow = isDark ? "rgba(0,0,0,0.35)" : "rgba(7,26,51,0.10)";
 
   return StyleSheet.create({
@@ -577,13 +597,20 @@ const getStyles = (theme: any) => {
       paddingBottom: 4,
       marginBottom: 4,
     },
-    headerLeft: { gap: 6, flex: 1, position: "relative" },
+    headerLeft: {
+      flexDirection: "row",
+      alignItems: "center",
+      gap: 10,
+      flex: 1,
+    },
     locationButton: {
       alignSelf: "flex-start",
       flexDirection: "row",
       alignItems: "center",
       gap: 6,
-      backgroundColor: isDark ? "rgba(255,255,255,0.05)" : "rgba(255,255,255,0.58)",
+      backgroundColor: isDark
+        ? "rgba(255,255,255,0.05)"
+        : "rgba(255,255,255,0.58)",
       borderRadius: 24,
       paddingHorizontal: 14,
       paddingVertical: 10,
@@ -611,7 +638,9 @@ const getStyles = (theme: any) => {
     locationAction: {
       paddingHorizontal: 16,
       paddingVertical: 16,
-      backgroundColor: isDark ? "rgba(255,255,255,0.06)" : "rgba(255,255,255,0.44)",
+      backgroundColor: isDark
+        ? "rgba(255,255,255,0.06)"
+        : "rgba(255,255,255,0.44)",
     },
     locationActionText: {
       fontSize: 14,
@@ -619,13 +648,17 @@ const getStyles = (theme: any) => {
       fontWeight: "700",
     },
     locationSearchInput: {
-      backgroundColor: isDark ? "rgba(255,255,255,0.05)" : "rgba(255,255,255,0.46)",
+      backgroundColor: isDark
+        ? "rgba(255,255,255,0.05)"
+        : "rgba(255,255,255,0.46)",
       paddingHorizontal: 14,
       paddingVertical: 12,
       color: theme.text,
       fontSize: 14,
       borderBottomWidth: 1,
-      borderBottomColor: isDark ? "rgba(255,255,255,0.08)" : "rgba(7,26,51,0.08)",
+      borderBottomColor: isDark
+        ? "rgba(255,255,255,0.08)"
+        : "rgba(7,26,51,0.08)",
     },
     locationError: {
       color: theme.danger,
@@ -638,12 +671,13 @@ const getStyles = (theme: any) => {
     locationOptionActive: { backgroundColor: theme.primary },
     locationOptionText: { fontSize: 14, color: theme.text },
     locationOptionTextActive: { color: theme.primaryText },
-    headerTitle: { fontSize: 28, fontWeight: "900", color: theme.text },
     notifButton: {
       width: 46,
       height: 46,
       borderRadius: 18,
-      backgroundColor: isDark ? "rgba(255,255,255,0.05)" : "rgba(255,255,255,0.58)",
+      backgroundColor: isDark
+        ? "rgba(255,255,255,0.05)"
+        : "rgba(255,255,255,0.58)",
       alignItems: "center",
       justifyContent: "center",
       borderWidth: 1,
@@ -679,7 +713,9 @@ const getStyles = (theme: any) => {
       flex: 1,
       flexDirection: "row",
       alignItems: "center",
-      backgroundColor: isDark ? "rgba(255,255,255,0.04)" : "rgba(255,255,255,0.55)",
+      backgroundColor: isDark
+        ? "rgba(255,255,255,0.04)"
+        : "rgba(255,255,255,0.55)",
       borderRadius: 24,
       borderWidth: 1,
       borderColor: glassBorder,
@@ -699,7 +735,9 @@ const getStyles = (theme: any) => {
       borderRadius: 17,
       alignItems: "center",
       justifyContent: "center",
-      backgroundColor: isDark ? "rgba(255,255,255,0.04)" : "rgba(255,255,255,0.50)",
+      backgroundColor: isDark
+        ? "rgba(255,255,255,0.04)"
+        : "rgba(255,255,255,0.50)",
       borderWidth: 1,
       borderColor: glassBorder,
     },
@@ -716,7 +754,10 @@ const getStyles = (theme: any) => {
       gap: 6,
       paddingHorizontal: 14,
     },
-    sortButtonActive: { backgroundColor: theme.primary, borderColor: theme.primary },
+    sortButtonActive: {
+      backgroundColor: theme.primary,
+      borderColor: theme.primary,
+    },
     sortButtonText: {
       fontSize: 12,
       fontWeight: "700",
@@ -836,7 +877,9 @@ const getStyles = (theme: any) => {
       borderRadius: 20,
       marginBottom: 6,
     },
-    sortOptionActive: { backgroundColor: isDark ? "rgba(91,183,255,0.14)" : "#f0fdf9" },
+    sortOptionActive: {
+      backgroundColor: isDark ? "rgba(91,183,255,0.14)" : "#f0fdf9",
+    },
     sortOptionIcon: {
       width: 38,
       height: 38,

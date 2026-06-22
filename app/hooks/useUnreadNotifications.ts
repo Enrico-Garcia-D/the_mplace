@@ -14,7 +14,7 @@ export function useUnreadNotifications() {
 
     const q = query(
       collection(db, "notifications", uid, "items"),
-      where("read", "==", false)
+      where("read", "==", false),
     );
 
     return onSnapshot(q, (snap) => {
@@ -45,3 +45,6 @@ export function useUnreadNotifications() {
 
   return unreadStoredOther + Math.max(unreadStoredMessages, unreadMessages);
 }
+
+export default useUnreadNotifications;
+

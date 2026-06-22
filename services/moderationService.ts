@@ -13,8 +13,8 @@ type ModerationCategory =
 type ModerationResult = {
   allowed: boolean;
   category?: ModerationCategory;
-  reason?: string;
-  rewrite?: string;
+  reason?: string | undefined;
+  rewrite?: string | undefined;
 };
 
 type ModerationParams = {

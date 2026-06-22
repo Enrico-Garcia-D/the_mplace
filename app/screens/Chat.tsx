@@ -263,6 +263,7 @@ export default function ChatScreen() {
       let moderation = {
         allowed: true,
         rewrite: undefined as string | undefined,
+        reason: undefined as string | undefined,
       };
 
       try {
@@ -274,7 +275,7 @@ export default function ChatScreen() {
             sellerName: resolvedSellerName,
             buyerName: currentUser.displayName ?? "Buyer",
           },
-        });
+        }) as typeof moderation;
       } catch (moderationError) {
         console.warn(
           "Moderation unavailable, sending without rewrite:",
@@ -656,7 +657,7 @@ export default function ChatScreen() {
       >
         {loading ? (
           <View style={styles.loadingWrap}>
-        <ActivityIndicator size="large" color={theme.primary} />
+            <ActivityIndicator size="large" color={theme.primary} />
           </View>
         ) : (
           <FlatList<ListItem>
@@ -775,9 +776,15 @@ const getStyles = (theme: any) =>
       paddingHorizontal: 12,
       paddingVertical: 10,
       gap: 8,
-      backgroundColor: theme.background === '#061224' ? "rgba(11,29,54,0.92)" : "rgba(255,255,255,0.68)",
+      backgroundColor:
+        theme.background === "#061224"
+          ? "rgba(11,29,54,0.92)"
+          : "rgba(255,255,255,0.68)",
       borderBottomWidth: 1,
-      borderBottomColor: theme.background === '#061224' ? "rgba(91,183,255,0.16)" : "rgba(255,255,255,0.72)",
+      borderBottomColor:
+        theme.background === "#061224"
+          ? "rgba(91,183,255,0.16)"
+          : "rgba(255,255,255,0.72)",
     },
     backBtn: { padding: 4 },
     headerCenter: {
@@ -790,7 +797,8 @@ const getStyles = (theme: any) =>
       width: 38,
       height: 38,
       borderRadius: 19,
-      backgroundColor: theme.background === '#061224' ? "rgba(91,183,255,0.14)" : "#ccfbf1",
+      backgroundColor:
+        theme.background === "#061224" ? "rgba(91,183,255,0.14)" : "#ccfbf1",
       alignItems: "center",
       justifyContent: "center",
     },
@@ -810,7 +818,10 @@ const getStyles = (theme: any) =>
       flexDirection: "row",
       alignItems: "center",
       gap: 4,
-      backgroundColor: theme.background === '#061224' ? "rgba(91,183,255,0.10)" : "rgba(15,118,110,0.12)",
+      backgroundColor:
+        theme.background === "#061224"
+          ? "rgba(91,183,255,0.10)"
+          : "rgba(15,118,110,0.12)",
       borderWidth: 0,
       borderRadius: 999,
       paddingHorizontal: 12,
@@ -827,10 +838,16 @@ const getStyles = (theme: any) =>
       marginHorizontal: 16,
       marginVertical: 8,
       padding: 12,
-      backgroundColor: theme.background === '#061224' ? "rgba(11,29,54,0.90)" : "rgba(255,255,255,0.64)",
+      backgroundColor:
+        theme.background === "#061224"
+          ? "rgba(11,29,54,0.90)"
+          : "rgba(255,255,255,0.64)",
       borderRadius: 24,
       borderWidth: 1,
-      borderColor: theme.background === '#061224' ? "rgba(91,183,255,0.16)" : "rgba(255,255,255,0.74)",
+      borderColor:
+        theme.background === "#061224"
+          ? "rgba(91,183,255,0.16)"
+          : "rgba(255,255,255,0.74)",
       shadowColor: "#071a33",
       shadowOffset: { width: 0, height: 10 },
       shadowOpacity: 0.08,
@@ -858,7 +875,11 @@ const getStyles = (theme: any) =>
     msgList: { paddingHorizontal: 16, paddingVertical: 12, gap: 4 },
     loadingWrap: { flex: 1, alignItems: "center", justifyContent: "center" },
     emptyChat: { alignItems: "center", marginTop: 60, gap: 10 },
-    emptyChatText: { fontSize: 14, color: theme.secondary, textAlign: "center" },
+    emptyChatText: {
+      fontSize: 14,
+      color: theme.secondary,
+      textAlign: "center",
+    },
     separator: {
       flexDirection: "row",
       alignItems: "center",
@@ -882,7 +903,10 @@ const getStyles = (theme: any) =>
       shadowOpacity: 0.06,
     },
     theirBubble: {
-      backgroundColor: theme.background === '#061224' ? "rgba(255,255,255,0.08)" : "rgba(255,255,255,0.80)",
+      backgroundColor:
+        theme.background === "#061224"
+          ? "rgba(255,255,255,0.08)"
+          : "rgba(255,255,255,0.80)",
       borderBottomLeftRadius: 18,
       shadowOpacity: 0.06,
     },
@@ -908,7 +932,10 @@ const getStyles = (theme: any) =>
       pointerEvents: "box-none",
     },
     quickRepliesOverlay: {
-      backgroundColor: theme.background === '#061224' ? "rgba(11,29,54,0.92)" : "rgba(255,255,255,0.66)",
+      backgroundColor:
+        theme.background === "#061224"
+          ? "rgba(11,29,54,0.92)"
+          : "rgba(255,255,255,0.66)",
       borderWidth: 0,
       borderRadius: 22,
       paddingVertical: 8,
@@ -923,14 +950,20 @@ const getStyles = (theme: any) =>
       paddingHorizontal: 16,
       paddingVertical: 10,
       borderTopWidth: 0,
-      backgroundColor: theme.background === '#061224' ? "rgba(11,29,54,0.94)" : "rgba(255,255,255,0.68)",
+      backgroundColor:
+        theme.background === "#061224"
+          ? "rgba(11,29,54,0.94)"
+          : "rgba(255,255,255,0.68)",
       gap: 10,
     },
     input: {
       flex: 1,
       minHeight: 42,
       maxHeight: 100,
-      backgroundColor: theme.background === '#061224' ? "rgba(255,255,255,0.06)" : "rgba(248,250,252,0.9)",
+      backgroundColor:
+        theme.background === "#061224"
+          ? "rgba(255,255,255,0.06)"
+          : "rgba(248,250,252,0.9)",
       borderRadius: 24,
       borderWidth: 0,
       paddingHorizontal: 16,
@@ -945,7 +978,10 @@ const getStyles = (theme: any) =>
       marginBottom: 8,
     },
     quickChip: {
-      backgroundColor: theme.background === '#061224' ? "rgba(91,183,255,0.10)" : "rgba(15,118,110,0.12)",
+      backgroundColor:
+        theme.background === "#061224"
+          ? "rgba(91,183,255,0.10)"
+          : "rgba(15,118,110,0.12)",
       borderWidth: 0,
       borderRadius: 999,
       paddingHorizontal: 10,

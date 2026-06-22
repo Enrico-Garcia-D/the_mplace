@@ -87,6 +87,8 @@ export const SaveButton = ({ listingId, style }: SaveButtonProps) => {
   );
 };
 
+export default SaveButton;
+
 const styles = StyleSheet.create({
   button: {
     width: 40,

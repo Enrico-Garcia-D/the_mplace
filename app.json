@@ -32,7 +32,7 @@
       },
       "predictiveBackGestureEnabled": false,
       "package": "com.anonymous.MPlace",
-      "googleServicesFile": "./android/app/google-services.json"
+      "googleServicesFile": "./google-services.json"
 
     },
     "web": {

@@ -1,4 +1,4 @@
-import React, { useMemo, useState } from "react";
+import React, { useEffect, useMemo, useRef, useState } from "react";
 import {
   View,
   Text,
@@ -11,17 +11,20 @@ import {
 } from "react-native";
 import { Ionicons } from "@expo/vector-icons";
 import * as ImagePicker from "expo-image-picker";
+import * as FileSystem from "expo-file-system";
 import { useRouter, useLocalSearchParams } from "expo-router";
 import { useTheme } from "../theme";
-
-// MVP placeholder UI.
-// Next step is to wire this up to real embedding + similarity search.
+import {
+  generateVisualSearchQuery,
+  guessImageMimeType,
+} from "../../services/visualSearchService";
 
 export default function VisualSearchScreen() {
   const theme = useTheme();
   const styles = useMemo(() => getStyles(theme), [theme]);
   const router = useRouter();
   const params = useLocalSearchParams<{ seedImageUri?: string }>();
+  const isMountedRef = useRef(true);
 
   const [imageUri, setImageUri] = useState<string | null>(
     (Array.isArray(params.seedImageUri)
@@ -30,6 +33,22 @@ export default function VisualSearchScreen() {
   );
   const [picking, setPicking] = useState(false);
   const [searching, setSearching] = useState(false);
+
+  useEffect(() => {
+    return () => {
+      isMountedRef.current = false;
+    };
+  }, []);
+
+  useEffect(() => {
+    const nextSeed = Array.isArray(params.seedImageUri)
+      ? params.seedImageUri[0]
+      : params.seedImageUri;
+
+    if (nextSeed) {
+      setImageUri(nextSeed);
+    }
+  }, [params.seedImageUri]);
 
   const pickImage = async (source: "camera" | "gallery") => {
     try {
@@ -64,7 +83,9 @@ export default function VisualSearchScreen() {
 
       if (!result.canceled) {
         const uri = result.assets[0]?.uri;
-        if (uri) setImageUri(uri);
+        if (uri) {
+          setImageUri(uri);
+        }
       }
     } finally {
       setPicking(false);
@@ -77,19 +98,39 @@ export default function VisualSearchScreen() {
       return;
     }
 
-    // TODO: implement backend call:
-    // 1) upload image or pass imageUrl
-    // 2) server computes embedding
-    // 3) server does vector similarity search over listing embeddings
     setSearching(true);
     try {
-      // For now: placeholder
+      const base64Image = await FileSystem.readAsStringAsync(imageUri, {
+        encoding: FileSystem.EncodingType.Base64,
+      });
+
+      const textQuery = await generateVisualSearchQuery({
+        imageBase64: base64Image,
+        mimeType: guessImageMimeType(imageUri),
+      });
+
+      if (!textQuery) {
+        throw new Error("Gemini returned an empty search query.");
+      }
+
+      if (isMountedRef.current) {
+        setSearching(false);
+      }
+
+      router.replace({
+        pathname: "/(tabs)",
+        params: { searchQuery: textQuery },
+      } as any);
+      return;
+    } catch (error) {
       Alert.alert(
-        "Visual search (MVP)",
-        "UI is wired. Next step is embedding + similarity search integration."
+        "Search Failed",
+        error instanceof Error ? error.message : "Could not process image contents.",
       );
     } finally {
-      setSearching(false);
+      if (isMountedRef.current) {
+        setSearching(false);
+      }
     }
   };
 
@@ -109,7 +150,7 @@ export default function VisualSearchScreen() {
             <View>
               <Image source={{ uri: imageUri }} style={styles.image} />
               <Text style={styles.helper}>
-                Photo selected. Press “Search similar” to find matching listings.
+                Photo selected. Press Search similar to find matching listings.
               </Text>
             </View>
           ) : (
@@ -117,7 +158,7 @@ export default function VisualSearchScreen() {
               <Ionicons name="images-outline" size={46} color={theme.secondary} />
               <Text style={styles.emptyText}>No image selected</Text>
               <Text style={styles.helper}>
-                Choose a product photo (camera or gallery).
+                Choose a product photo from the camera or gallery.
               </Text>
             </View>
           )}
@@ -164,7 +205,7 @@ export default function VisualSearchScreen() {
 
 const getStyles = (theme: any) =>
   StyleSheet.create({
-    screen: { flex: 1, backgroundColor: 'transparent' },
+    screen: { flex: 1, backgroundColor: "transparent" },
     header: {
       flexDirection: "row",
       alignItems: "center",
@@ -247,4 +288,3 @@ const getStyles = (theme: any) =>
     },
     primaryBtnText: { fontSize: 14, fontWeight: "900", color: "#fff" },
   });
-

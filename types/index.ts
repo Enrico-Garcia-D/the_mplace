@@ -1,4 +1,4 @@
-export type UserStatus = 'needs_id' | 'pending' | 'verified' | 'rejected';
+export type UserStatus = 'needs_id' | 'unverified' | 'pending' | 'verified' | 'rejected';
 
 export interface UserProfile {
   uid: string;

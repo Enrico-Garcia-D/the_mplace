@@ -725,16 +725,16 @@ function getStyles(theme: any) {
   return StyleSheet.create({
     container: { flex: 1, backgroundColor: 'transparent' },
     header: {
-      paddingHorizontal: 16,
-      paddingTop: 56,
-      paddingBottom: 16,
+      paddingHorizontal: 10,
+      paddingTop: 44,
+      paddingBottom: 10,
       gap: 4,
-      backgroundColor: glassBg,
-      borderBottomWidth: 1,
-      borderBottomColor: glassBorder,
+      backgroundColor: "transparent",
+      marginBottom: 6,
     },
     headerTitle: { fontSize: 26, fontWeight: "800", color: theme.text },
     headerSubtitle: { fontSize: 14, color: theme.subtext },
+
 
     // Photo
     photoBox: {

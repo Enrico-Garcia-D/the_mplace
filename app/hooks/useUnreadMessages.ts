@@ -20,3 +20,6 @@ export function useUnreadMessages() {
 
   return uid ? count : 0;
 }
+
+export default useUnreadMessages;
+

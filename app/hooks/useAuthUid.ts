@@ -13,3 +13,6 @@ export function useAuthUid() {
 
   return uid;
 }
+
+export default useAuthUid;
+

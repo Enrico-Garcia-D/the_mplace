@@ -188,3 +188,10 @@ export async function syncSellerReviewAggregate(sellerId: string) {
     { merge: true },
   );
 }
+
+// Default export to satisfy Expo Router warning.
+// Named exports above remain unchanged.
+export default function useReviewsDefault() {
+  return null;
+}
+

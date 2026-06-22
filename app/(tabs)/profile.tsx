@@ -108,6 +108,7 @@ export default function ProfileTab() {
 
   const reviewSummary = getReviewSummary(reviews);
   const avgRating = reviewSummary.averageLabel;
+  const avatarUri = user?.photoURL ?? auth.currentUser?.photoURL;
 
   if (loading) {
     return (
@@ -136,8 +137,8 @@ export default function ProfileTab() {
       {/* User Card */}
       <View style={styles.userCard}>
         <View style={styles.avatar}>
-          {user?.photoURL ? (
-            <Image source={{ uri: user.photoURL }} style={styles.avatarImage} />
+          {avatarUri ? (
+            <Image source={{ uri: avatarUri }} style={styles.avatarImage} />
           ) : (
             <Ionicons name="person" size={36} color={theme.primary} />
           )}

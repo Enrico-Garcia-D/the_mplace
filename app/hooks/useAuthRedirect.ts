@@ -36,7 +36,7 @@ export function useAuthRedirect() {
 
         if (!active) return;
 
-        if (status === 'verified') {
+        if (status === 'verified' || status === 'unverified') {
           void registerPushToken(user.uid).catch((error) => {
             console.warn('Push token registration failed during auth redirect:', error);
           });
@@ -66,3 +66,5 @@ export function useAuthRedirect() {
 
   return isReady;
 }
+
+export default useAuthRedirect;

@@ -46,3 +46,6 @@ export function useSavedItems() {
 
   return { savedIds, loading };
 }
+
+export default useSavedItems;
+

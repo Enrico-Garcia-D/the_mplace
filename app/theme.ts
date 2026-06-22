@@ -131,3 +131,6 @@ export function useTheme(): ThemeColors {
 export function useIsDarkMode() {
   return useThemeMode().isDarkMode;
 }
+
+export default ThemeModeProvider;
+

@@ -1,7 +1,9 @@
-import { Redirect } from "expo-router";
+import { Redirect, useLocalSearchParams } from "expo-router";
 
 export default function VisualSearchIndex() {
-  return <Redirect href="/screens/visual-search" />;
+  const params = useLocalSearchParams<Record<string, string | string[]>>();
+
+  return <Redirect href={{ pathname: "/screens/visual-search", params }} />;
 }
 
 
