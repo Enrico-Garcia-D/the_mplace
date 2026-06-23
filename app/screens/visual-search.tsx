@@ -11,9 +11,10 @@ import {
 } from "react-native";
 import { Ionicons } from "@expo/vector-icons";
 import * as ImagePicker from "expo-image-picker";
-import * as FileSystem from "expo-file-system";
+import * as FileSystem from "expo-file-system/legacy";
 import { useRouter, useLocalSearchParams } from "expo-router";
 import { useTheme } from "../theme";
+import ScreenTransition from "../components/ScreenTransition";
 import {
   generateVisualSearchQuery,
   guessImageMimeType,
@@ -25,30 +26,20 @@ export default function VisualSearchScreen() {
   const router = useRouter();
   const params = useLocalSearchParams<{ seedImageUri?: string }>();
   const isMountedRef = useRef(true);
+  const seedImageUri = Array.isArray(params.seedImageUri)
+    ? params.seedImageUri[0]
+    : params.seedImageUri;
 
-  const [imageUri, setImageUri] = useState<string | null>(
-    (Array.isArray(params.seedImageUri)
-      ? params.seedImageUri[0]
-      : params.seedImageUri) ?? null,
-  );
+  const [pickedImageUri, setPickedImageUri] = useState<string | null>(null);
   const [picking, setPicking] = useState(false);
   const [searching, setSearching] = useState(false);
+  const imageUri = pickedImageUri ?? seedImageUri ?? null;
 
   useEffect(() => {
     return () => {
       isMountedRef.current = false;
     };
   }, []);
-
-  useEffect(() => {
-    const nextSeed = Array.isArray(params.seedImageUri)
-      ? params.seedImageUri[0]
-      : params.seedImageUri;
-
-    if (nextSeed) {
-      setImageUri(nextSeed);
-    }
-  }, [params.seedImageUri]);
 
   const pickImage = async (source: "camera" | "gallery") => {
     try {
@@ -84,7 +75,7 @@ export default function VisualSearchScreen() {
       if (!result.canceled) {
         const uri = result.assets[0]?.uri;
         if (uri) {
-          setImageUri(uri);
+          setPickedImageUri(uri);
         }
       }
     } finally {
@@ -100,6 +91,11 @@ export default function VisualSearchScreen() {
 
     setSearching(true);
     try {
+      const imageInfo = await FileSystem.getInfoAsync(imageUri);
+      if (imageInfo.exists && typeof imageInfo.size === "number" && imageInfo.size > 8 * 1024 * 1024) {
+        throw new Error("Selected image is too large. Please choose a smaller photo.");
+      }
+
       const base64Image = await FileSystem.readAsStringAsync(imageUri, {
         encoding: FileSystem.EncodingType.Base64,
       });
@@ -111,10 +107,6 @@ export default function VisualSearchScreen() {
 
       if (!textQuery) {
         throw new Error("Gemini returned an empty search query.");
-      }
-
-      if (isMountedRef.current) {
-        setSearching(false);
       }
 
       router.replace({
@@ -135,7 +127,8 @@ export default function VisualSearchScreen() {
   };
 
   return (
-    <View style={styles.screen}>
+    <ScreenTransition style={styles.screen}>
+      <View style={styles.screen}>
       <View style={styles.header}>
         <TouchableOpacity onPress={() => router.back()} style={styles.backBtn}>
           <Ionicons name="chevron-back" size={24} color={theme.text} />
@@ -199,7 +192,8 @@ export default function VisualSearchScreen() {
           </TouchableOpacity>
         </View>
       </ScrollView>
-    </View>
+      </View>
+    </ScreenTransition>
   );
 }
 

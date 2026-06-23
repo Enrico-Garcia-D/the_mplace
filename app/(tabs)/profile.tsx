@@ -29,6 +29,7 @@ import {
 } from "../hooks/useReviews";
 import { useSavedItems } from "../hooks/useSavedItems";
 import { useAuthUid } from "../hooks/useAuthUid";
+import ScreenTransition from "../components/ScreenTransition";
 
 export default function ProfileTab() {
   const { theme, mode } = useThemeMode();
@@ -112,14 +113,17 @@ export default function ProfileTab() {
 
   if (loading) {
     return (
-      <View style={styles.loadingContainer}>
-        <ActivityIndicator size="large" color="#0f766e" />
-      </View>
+      <ScreenTransition style={styles.loadingContainer}>
+        <View style={styles.loadingContainer}>
+          <ActivityIndicator size="large" color="#0f766e" />
+        </View>
+      </ScreenTransition>
     );
   }
 
   return (
-    <ScrollView style={styles.container} showsVerticalScrollIndicator={false}>
+    <ScreenTransition style={styles.container}>
+      <ScrollView style={styles.container} showsVerticalScrollIndicator={false}>
       <View style={styles.header}>
         <Text style={styles.headerTitle}></Text>
       </View>
@@ -350,7 +354,8 @@ export default function ProfileTab() {
         onCancel={() => setShowSignOutConfirm(false)}
         loading={signingOut}
       />
-    </ScrollView>
+      </ScrollView>
+    </ScreenTransition>
   );
 }
 

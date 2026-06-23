@@ -6,6 +6,7 @@ import { getCurrentUserStatus, signOut } from '../../services/auth';
 import { useAuthUid } from '../hooks/useAuthUid';
 import { useTheme } from '../theme';
 import { SignOutConfirmation } from '../components/SignOutConfirmation';
+import ScreenTransition from '../components/ScreenTransition';
 import type { UserStatus } from '../../types';
 
 export default function HomeScreen() {
@@ -72,7 +73,7 @@ export default function HomeScreen() {
   };
 
   return (
-    <View style={styles.container}>
+    <ScreenTransition style={styles.container}>
       <View style={styles.iconWrap}>
         <Ionicons
           name={isVerified ? 'checkmark-circle' : 'shield-outline'}
@@ -105,7 +106,7 @@ export default function HomeScreen() {
         onCancel={() => setShowConfirm(false)}
         loading={loading}
       />
-    </View>
+    </ScreenTransition>
   );
 }
 

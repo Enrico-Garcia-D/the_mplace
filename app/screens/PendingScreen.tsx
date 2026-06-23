@@ -5,6 +5,7 @@ import { useRouter } from 'expo-router'; // Added
 import { signOut } from '../../services/auth';
 import { useTheme } from '../theme';
 import { SignOutConfirmation } from '../components/SignOutConfirmation';
+import ScreenTransition from '../components/ScreenTransition';
 
 export default function PendingScreen() {
   const theme = useTheme();
@@ -29,7 +30,7 @@ export default function PendingScreen() {
   };
 
   return (
-    <View style={styles.container}>
+    <ScreenTransition style={styles.container}>
       <View style={styles.iconWrap}>
         <Ionicons name="hourglass" size={42} color={theme.primary} />
       </View>
@@ -74,11 +75,11 @@ export default function PendingScreen() {
         onCancel={() => setShowConfirm(false)}
         loading={loading}
       />
-    </View>
+    </ScreenTransition>
   );
 }
 
-const getStyles = (theme) =>
+const getStyles = (theme: any) =>
   StyleSheet.create({
     container: {
       flex: 1,

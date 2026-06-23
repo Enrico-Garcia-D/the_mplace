@@ -21,6 +21,7 @@ import {
 } from "firebase/firestore";
 import { auth, db } from "../services/firebase";
 import { useTheme } from "./theme";
+import ScreenTransition from "./components/ScreenTransition";
 
 export default function MyListings() {
   const theme = useTheme();
@@ -67,7 +68,8 @@ export default function MyListings() {
   };
 
   return (
-    <View style={styles.container}>
+    <ScreenTransition style={styles.container}>
+      <View style={styles.container}>
       <View style={styles.header}>
         <TouchableOpacity
           onPress={() => router.replace('/profile')}
@@ -79,9 +81,11 @@ export default function MyListings() {
       </View>
 
       {loading ? (
-        <View style={styles.loadingContainer}>
-          <ActivityIndicator size="large" color="#0f766e" />
-        </View>
+        <ScreenTransition style={styles.loadingContainer}>
+          <View style={styles.loadingContainer}>
+            <ActivityIndicator size="large" color="#0f766e" />
+          </View>
+        </ScreenTransition>
       ) : (
         <FlatList
           data={listings}
@@ -141,11 +145,12 @@ export default function MyListings() {
           )}
         />
       )}
-    </View>
+      </View>
+    </ScreenTransition>
   );
 }
 
-const getStyles = (theme) =>
+const getStyles = (theme: any) =>
   StyleSheet.create({
     container: { flex: 1, backgroundColor: 'transparent' },
     loadingContainer: { flex: 1, alignItems: "center", justifyContent: "center" },

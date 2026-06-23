@@ -19,6 +19,7 @@ import ImageViewing from "react-native-image-viewing";
 import { useThemeMode } from "../theme";
 import { VerificationOverlay } from "../components/VerificationOverlay";
 import { SaveButton } from "../components/SaveButton";
+import ScreenTransition from "../components/ScreenTransition";
 
 export default function ListingDetail() {
   const { theme } = useThemeMode();
@@ -158,22 +159,27 @@ export default function ListingDetail() {
 
   if (loading) {
     return (
-      <View style={styles.loadingContainer}>
-        <ActivityIndicator size="large" color={theme.primary} />
-      </View>
+      <ScreenTransition style={styles.loadingContainer}>
+        <View style={styles.loadingContainer}>
+          <ActivityIndicator size="large" color={theme.primary} />
+        </View>
+      </ScreenTransition>
     );
   }
 
   if (!listing) {
     return (
-      <View style={styles.loadingContainer}>
-        <Text style={styles.notFound}>Listing not found.</Text>
-      </View>
+      <ScreenTransition style={styles.loadingContainer}>
+        <View style={styles.loadingContainer}>
+          <Text style={styles.notFound}>Listing not found.</Text>
+        </View>
+      </ScreenTransition>
     );
   }
 
   return (
-    <View style={styles.container}>
+    <ScreenTransition style={styles.container}>
+      <View style={styles.container}>
       {/* Verification Blocker Overlay */}
       {showBlocker && (
         <VerificationOverlay
@@ -315,7 +321,8 @@ export default function ListingDetail() {
           </TouchableOpacity>
         )}
       </View>
-    </View>
+      </View>
+    </ScreenTransition>
   );
 }
 

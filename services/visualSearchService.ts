@@ -30,9 +30,7 @@ export async function generateVisualSearchQuery({
   const key = apiKey ?? getGeminiApiKey();
 
   if (!key) {
-    throw new Error(
-      "Missing Gemini API key. Set EXPO_PUBLIC_GEMINI_API_KEY for dev or use a backend proxy.",
-    );
+    throw new Error("Missing Gemini API key.");
   }
 
   const prompt =
@@ -97,10 +95,8 @@ export async function generateVisualSearchQuery({
       }
 
       const detail = (await res.text().catch(() => "")).trim();
-      const message = detail
-        ? `Gemini request failed for ${model} (${res.status}): ${detail}`
-        : `Gemini request failed for ${model} (${res.status})`;
-      lastError = new Error(message);
+      const message = `Gemini request failed for ${model} (${res.status})`;
+      lastError = new Error(__DEV__ && detail ? `${message}: ${detail}` : message);
 
       if (!isTransientGeminiError(res.status) || attempt === maxAttempts) {
         break;

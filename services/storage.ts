@@ -10,46 +10,83 @@ const COMPRESS_QUALITY_ID = 0.5;
 const RESIZE_WIDTH_SELFIE = 600;
 const COMPRESS_QUALITY_SELFIE = 0.4;
 const IMAGE_FORMAT = ImageManipulator.SaveFormat.JPEG;
-const BASE64_PREFIX = "data:image/jpeg;base64,";
+
+async function blobFromUri(uri: string): Promise<Blob> {
+  const response = await fetch(uri);
+  if (!response.ok) {
+    throw new Error(`Failed to fetch image from URI: ${response.status}`);
+  }
+  return response.blob();
+}
+
+async function prepareUploadUri(
+  imageUri: string,
+  resizeWidth: number,
+  compressQuality: number,
+): Promise<string> {
+  if (imageUri.startsWith("http://") || imageUri.startsWith("https://") || imageUri.startsWith("data:")) {
+    return imageUri;
+  }
+
+  const compressed = await ImageManipulator.manipulateAsync(
+    imageUri,
+    [{ resize: { width: resizeWidth } }],
+    { compress: compressQuality, format: IMAGE_FORMAT },
+  );
+
+  return compressed.uri;
+}
+
+async function uploadImageToStorage(
+  uid: string,
+  imageUri: string,
+  pathPrefix: string,
+  resizeWidth: number,
+  compressQuality: number,
+): Promise<string> {
+  if (imageUri.startsWith("http://") || imageUri.startsWith("https://")) {
+    return imageUri;
+  }
+
+  const preparedUri = await prepareUploadUri(imageUri, resizeWidth, compressQuality);
+  const blob = await blobFromUri(preparedUri);
+  const storageRef = ref(storage, `verification/${uid}/${pathPrefix}/${Date.now()}.jpeg`);
+
+  await uploadBytes(storageRef, blob, { contentType: "image/jpeg" });
+  return getDownloadURL(storageRef);
+}
 
 export async function compressAndConvertToBase64(
   imageUri: string,
   resizeWidth: number = RESIZE_WIDTH_SELFIE,
   compressQuality: number = COMPRESS_QUALITY_SELFIE
 ): Promise<string> {
-  const compressed = await ImageManipulator.manipulateAsync(
-    imageUri,
-    [{ resize: { width: resizeWidth } }],
-    { compress: compressQuality, format: IMAGE_FORMAT }
-  );
+  if (imageUri.startsWith("data:image/") || imageUri.startsWith("http://") || imageUri.startsWith("https://")) {
+    return imageUri;
+  }
 
-  const base64 = await FileSystem.readAsStringAsync(compressed.uri, {
+  const preparedUri = await prepareUploadUri(imageUri, resizeWidth, compressQuality);
+  const base64 = await FileSystem.readAsStringAsync(preparedUri, {
     encoding: FileSystem.EncodingType.Base64,
   });
 
-  return `${BASE64_PREFIX}${base64}`;
-}
-
-async function uriToBlob(uri: string): Promise<Blob> {
-  const response = await fetch(uri);
-  if (!response.ok) {
-    throw new Error(`Failed to fetch image from URI: ${uri}, Status: ${response.status}`);
-  }
-  return response.blob();
+  return `data:image/jpeg;base64,${base64}`;
 }
 
 export const uploadGovernmentIdImageToFirestore = async (uid: string, imageUri: string): Promise<string> => {
-  const base64Image = await compressAndConvertToBase64(
+  const downloadURL = await uploadImageToStorage(
+    uid,
     imageUri,
+    "id/main",
     RESIZE_WIDTH_ID,
-    COMPRESS_QUALITY_ID
+    COMPRESS_QUALITY_ID,
   );
 
   await updateDoc(doc(db, "users", uid), {
-    idPhotoURL: base64Image,
+    idPhotoURL: downloadURL,
   });
 
-  return base64Image;
+  return downloadURL;
 };
 
 export const uploadGovernmentIdImagesToFirestore = async (
@@ -57,33 +94,41 @@ export const uploadGovernmentIdImagesToFirestore = async (
   frontImageUri: string,
   backImageUri: string
 ): Promise<{ frontURL: string; backURL: string }> => {
-  const [base64Front, base64Back] = await Promise.all([
-    compressAndConvertToBase64(frontImageUri, RESIZE_WIDTH_ID, COMPRESS_QUALITY_ID),
-    compressAndConvertToBase64(backImageUri, RESIZE_WIDTH_ID, COMPRESS_QUALITY_ID),
+  const [frontURL, backURL] = await Promise.all([
+    uploadImageToStorage(uid, frontImageUri, "id/front", RESIZE_WIDTH_ID, COMPRESS_QUALITY_ID),
+    uploadImageToStorage(uid, backImageUri, "id/back", RESIZE_WIDTH_ID, COMPRESS_QUALITY_ID),
   ]);
 
   await updateDoc(doc(db, "users", uid), {
-    idPhotoURLFront: base64Front,
-    idPhotoURLBack: base64Back,
+    idPhotoURLFront: frontURL,
+    idPhotoURLBack: backURL,
   });
 
-  return { frontURL: base64Front, backURL: base64Back };
+  return { frontURL, backURL };
 };
 
 export const updateUserProfilePhoto = async (
   uid: string,
   photoDataUri: string
 ): Promise<string> => {
+  const downloadURL = await uploadImageToStorage(
+    uid,
+    photoDataUri,
+    "profile",
+    RESIZE_WIDTH_SELFIE,
+    COMPRESS_QUALITY_SELFIE,
+  );
+
   await updateDoc(doc(db, "users", uid), {
-    photoURL: photoDataUri,
-    profilePhotoURL: photoDataUri,
+    photoURL: downloadURL,
+    profilePhotoURL: downloadURL,
   });
 
   if (auth.currentUser?.uid === uid) {
-    await updateProfile(auth.currentUser, { photoURL: photoDataUri });
+    await updateProfile(auth.currentUser, { photoURL: downloadURL });
   }
 
-  return photoDataUri;
+  return downloadURL;
 };
 
 export async function uploadImageIfLocal(
@@ -91,21 +136,11 @@ export async function uploadImageIfLocal(
   uriOrUrl: string,
   pathPrefix: string
 ): Promise<string> {
-  if (uriOrUrl.startsWith("http://") || uriOrUrl.startsWith("https://")) {
-    return uriOrUrl;
-  }
-
-  const compressed = await ImageManipulator.manipulateAsync(
+  return uploadImageToStorage(
+    uid,
     uriOrUrl,
-    [{ resize: { width: RESIZE_WIDTH_ID } }],
-    { compress: COMPRESS_QUALITY_ID, format: IMAGE_FORMAT }
+    pathPrefix,
+    RESIZE_WIDTH_ID,
+    COMPRESS_QUALITY_ID,
   );
-
-  const blob = await uriToBlob(compressed.uri);
-
-  const storageRef = ref(storage, `verification/${uid}/${pathPrefix}/${Date.now()}.jpeg`);
-  await uploadBytes(storageRef, blob, { contentType: "image/jpeg" });
-  const downloadURL = await getDownloadURL(storageRef);
-
-  return downloadURL;
 }

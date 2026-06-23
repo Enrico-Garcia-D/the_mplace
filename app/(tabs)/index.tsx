@@ -18,6 +18,7 @@ import {
 import { Ionicons } from "@expo/vector-icons";
 import * as Location from "expo-location";
 import { useThemeMode } from "../theme";
+import ScreenTransition from "../components/ScreenTransition";
 import { collection, query, orderBy, onSnapshot } from "firebase/firestore";
 import { db } from "../../services/firebase";
 import { useRouter, useLocalSearchParams } from "expo-router";
@@ -245,7 +246,8 @@ export default function HomeTab() {
   const isSortActive = sortBy !== "newest";
 
   return (
-    <View style={styles.container}>
+    <ScreenTransition style={styles.container}>
+      <View style={styles.container}>
       <View style={styles.topPanel}>
         {/* Header */}
         <View style={styles.header}>
@@ -569,7 +571,8 @@ export default function HomeTab() {
           </Animated.View>
         </Pressable>
       </Modal>
-    </View>
+      </View>
+    </ScreenTransition>
   );
 }
 

@@ -16,6 +16,7 @@ import {
 } from "./hooks/useReviews";
 import { useAuthUid } from "./hooks/useAuthUid";
 import { useTheme } from "./theme";
+import ScreenTransition from "./components/ScreenTransition";
 
 export default function ReviewsScreen() {
   const theme = useTheme();
@@ -43,7 +44,8 @@ export default function ReviewsScreen() {
   }));
 
   return (
-    <View style={styles.container}>
+    <ScreenTransition style={styles.container}>
+      <View style={styles.container}>
       {/* Header */}
       <View style={styles.header}>
         <TouchableOpacity
@@ -167,7 +169,8 @@ export default function ReviewsScreen() {
           </View>
         </ScrollView>
       )}
-    </View>
+      </View>
+    </ScreenTransition>
   );
 }
 

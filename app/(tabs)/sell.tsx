@@ -21,6 +21,7 @@ import { auth, db } from "../../services/firebase";
 import { collection, addDoc, doc, getDoc, updateDoc } from "firebase/firestore";
 import { compressAndConvertToBase64 } from "../../services/storage";
 import { useThemeMode } from "../theme";
+import ScreenTransition from "../components/ScreenTransition";
 
 const DRAFT_KEY = "sell_draft";
 
@@ -500,7 +501,8 @@ export default function SellTab() {
   if (showSuccess) return <SuccessScreen onDone={handleSuccessDone} theme={theme} />;
 
   return (
-    <View style={{ flex: 1 }}>
+    <ScreenTransition style={{ flex: 1 }}>
+      <View style={{ flex: 1 }}>
       {/* Verification Overlay */}
       {userStatus !== 'verified' && userStatus !== null && (
         <VerificationOverlay status={userStatus} theme={theme} router={router} />
@@ -713,7 +715,8 @@ export default function SellTab() {
         submitting={submitting}
         theme={theme}
       />
-    </View>
+      </View>
+    </ScreenTransition>
   );
 }
 

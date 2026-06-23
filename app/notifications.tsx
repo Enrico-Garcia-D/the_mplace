@@ -27,6 +27,7 @@ import {
 } from "../services/chatService";
 import { useTheme } from "./theme";
 import { useAuthUid } from "./hooks/useAuthUid";
+import ScreenTransition from "./components/ScreenTransition";
 
 interface AppNotification {
   id: string;
@@ -232,7 +233,8 @@ export default function NotificationsScreen() {
   };
 
   return (
-    <View style={styles.container}>
+    <ScreenTransition style={styles.container}>
+      <View style={styles.container}>
       {/* Header */}
       <View style={styles.header}>
         <TouchableOpacity
@@ -311,7 +313,8 @@ export default function NotificationsScreen() {
           )}
         />
       )}
-    </View>
+      </View>
+    </ScreenTransition>
   );
 }
 

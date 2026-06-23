@@ -12,6 +12,7 @@ import { useLocalSearchParams, useRouter } from "expo-router";
 import { Ionicons } from "@expo/vector-icons";
 import { submitReview } from "../hooks/useReviews";
 import { auth } from "../../services/firebase";
+import ScreenTransition from "../components/ScreenTransition";
 
 function firstParam(value: string | string[] | undefined) {
   return Array.isArray(value) ? value[0] : value;
@@ -92,7 +93,8 @@ export default function LeaveReviewScreen() {
   }
 
   return (
-    <ScrollView style={styles.container} contentContainerStyle={styles.content}>
+    <ScreenTransition style={styles.container}>
+      <ScrollView style={styles.container} contentContainerStyle={styles.content}>
       {/* Header */}
       <TouchableOpacity style={styles.backButton} onPress={() => router.back()}>
         <Ionicons name="arrow-back" size={22} color="#1f2937" />
@@ -140,7 +142,8 @@ export default function LeaveReviewScreen() {
           {loading ? "Submitting..." : "Submit Review"}
         </Text>
       </TouchableOpacity>
-    </ScrollView>
+      </ScrollView>
+    </ScreenTransition>
   );
 }
 

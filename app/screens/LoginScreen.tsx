@@ -20,6 +20,7 @@ import {
 } from "../../services/auth";
 import { useThemeMode } from "../theme";
 import DefaultBackground from "../components/DefaultBackground";
+import ScreenTransition from "../components/ScreenTransition";
 
 const TMLogo = require("../../assets/images/TM-Logo.png");
 
@@ -134,7 +135,7 @@ export default function LoginScreen() {
 
   return (
     <DefaultBackground>
-      <View style={styles.screen}>
+      <ScreenTransition style={styles.screen}>
         <View style={styles.container}>
           <View style={styles.header}>
             <View
@@ -297,7 +298,7 @@ export default function LoginScreen() {
             </Text>
           </View>
         </View>
-      </View>
+      </ScreenTransition>
     </DefaultBackground>
   );
 }

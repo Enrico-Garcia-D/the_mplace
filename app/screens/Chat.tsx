@@ -36,6 +36,7 @@ import { generateAiChatReply } from "../../services/aiChatService";
 import { getGeminiApiKey } from "../../services/geminiService";
 import { moderateUserMessage } from "../../services/moderationService";
 import { useThemeMode } from "../theme";
+import ScreenTransition from "../components/ScreenTransition";
 
 // ── Types ─────────────────────────────────────────────────────────────────────
 
@@ -581,7 +582,8 @@ export default function ChatScreen() {
 
   // ── Render ─────────────────────────────────────────────────────────────────
   return (
-    <SafeAreaView style={styles.safe}>
+    <ScreenTransition style={styles.safe}>
+      <SafeAreaView style={styles.safe}>
       {/* Header */}
       <View style={styles.header}>
         <TouchableOpacity onPress={() => router.back()} style={styles.backBtn}>
@@ -762,7 +764,8 @@ export default function ChatScreen() {
           </TouchableOpacity>
         </View>
       </KeyboardAvoidingView>
-    </SafeAreaView>
+      </SafeAreaView>
+    </ScreenTransition>
   );
 }
 

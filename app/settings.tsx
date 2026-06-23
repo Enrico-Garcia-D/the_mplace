@@ -3,6 +3,7 @@ import { View, Text, StyleSheet, TouchableOpacity, ScrollView } from "react-nati
 import { Ionicons } from "@expo/vector-icons";
 import { useRouter } from "expo-router";
 import { useThemeMode } from "./theme";
+import ScreenTransition from "./components/ScreenTransition";
 
 const THEME_OPTIONS = [
   { key: "automatic", label: "Automatic", description: "Match your device theme", icon: "phone-portrait" },
@@ -16,8 +17,9 @@ export default function SettingsScreen() {
   const styles = useMemo(() => getStyles(theme), [theme]);
 
   return (
-    <View style={styles.screen}>
-      <ScrollView contentContainerStyle={styles.content} showsVerticalScrollIndicator={false}>
+    <ScreenTransition style={styles.screen}>
+      <View style={styles.screen}>
+        <ScrollView contentContainerStyle={styles.content} showsVerticalScrollIndicator={false}>
         <View style={styles.header}>
           <TouchableOpacity style={styles.backButton} activeOpacity={0.8} onPress={() => router.back()}>
             <Ionicons name="chevron-back" size={20} color={theme.text} />
@@ -66,8 +68,9 @@ export default function SettingsScreen() {
             })}
           </View>
         </View>
-      </ScrollView>
-    </View>
+        </ScrollView>
+      </View>
+    </ScreenTransition>
   );
 }
 

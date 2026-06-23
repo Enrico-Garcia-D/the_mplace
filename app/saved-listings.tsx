@@ -5,6 +5,7 @@ import { db } from "../services/firebase";
 import { useSavedItems } from "./hooks/useSavedItems";
 import { useRouter } from "expo-router";
 import { Ionicons } from "@expo/vector-icons";
+import ScreenTransition from "./components/ScreenTransition";
 
 export default function SavedListings() {
   const { savedIds, loading: loadingIds } = useSavedItems();
@@ -44,12 +45,15 @@ export default function SavedListings() {
 
   if (loading || loadingIds) {
     return (
-      <View style={styles.center}><ActivityIndicator size="large" color="#0f766e" /></View>
+      <ScreenTransition style={styles.center}>
+        <View style={styles.center}><ActivityIndicator size="large" color="#0f766e" /></View>
+      </ScreenTransition>
     );
   }
 
   return (
-    <View style={styles.container}>
+    <ScreenTransition style={styles.container}>
+      <View style={styles.container}>
       {/* Simple Header */}
       <View style={styles.header}>
         <TouchableOpacity onPress={() => router.back()} style={styles.backBtn}>
@@ -84,7 +88,8 @@ export default function SavedListings() {
           contentContainerStyle={{ padding: 16 }}
         />
       )}
-    </View>
+      </View>
+    </ScreenTransition>
   );
 }
 

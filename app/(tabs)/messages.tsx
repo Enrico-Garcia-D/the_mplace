@@ -17,6 +17,7 @@ import {
 } from "../../services/chatService";
 import { useThemeMode } from "../theme";
 import { useAuthUid } from "../hooks/useAuthUid";
+import ScreenTransition from "../components/ScreenTransition";
 
 // ── Components ────────────────────────────────────────────────────────────────
 
@@ -209,7 +210,8 @@ export default function MessagesTab() {
   };
 
   return (
-    <View style={styles.container}>
+    <ScreenTransition style={styles.container}>
+      <View style={styles.container}>
       {/* Verification Overlay logic */}
       {userStatus !== 'verified' && userStatus !== null && (
         <VerificationOverlay status={userStatus} theme={theme} router={router} />
@@ -240,7 +242,8 @@ export default function MessagesTab() {
           renderItem={renderItem}
         />
       )}
-    </View>
+      </View>
+    </ScreenTransition>
   );
 }
 

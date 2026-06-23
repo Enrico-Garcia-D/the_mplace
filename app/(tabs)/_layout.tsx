@@ -13,7 +13,6 @@ export default function TabLayout() {
         headerShown: false,
         sceneStyle: { backgroundColor: 'transparent' },
         lazy: true,
-        detachInactiveScreens: true,
         freezeOnBlur: true,
         tabBarActiveTintColor: theme.tabBarActive,
         tabBarInactiveTintColor: theme.tabBarInactive,
