@@ -13,11 +13,9 @@ export type AiChatAssistParams = {
   };
   /** Full chat history (oldest -> newest) */
   chatHistory?: { role: "user" | "model"; text: string }[];
-  /** Gemini API key (or use env via geminiService) */
-  apiKey: string;
 };
 
-function buildSystemPrompt(ctx?: AiChatAssistParams["listingContext"]) {
+function buildNegotiationPrompt(ctx?: AiChatAssistParams["listingContext"]) {
   const title = ctx?.listingTitle ? `Listing: ${ctx.listingTitle}` : "";
   const price = ctx?.listingPrice ? `Price: ${ctx.listingPrice}` : "";
   const seller = ctx?.sellerName ? `Seller: ${ctx.sellerName}` : "";
@@ -26,23 +24,23 @@ function buildSystemPrompt(ctx?: AiChatAssistParams["listingContext"]) {
   const meta = [title, price, seller, buyer].filter(Boolean).join("\n");
 
   return (
-    "You are an AI assistant helping a marketplace buyer and seller communicate politely and effectively. " +
-    "Your job is to draft a helpful, context-aware reply message. " +
-    "Be concise (1-3 short sentences). " +
+    "You are a smart negotiation assistant for a marketplace chat app. " +
+    "Your job is to draft a concise, polite, and persuasive message that helps buyers and sellers move the deal forward. " +
+    "Be practical, friendly, and confident. Keep it to 1-3 short sentences. " +
+    "If appropriate, include a soft counteroffer, a meet-up suggestion, a payment question, or a request for a small concession. " +
     "Do NOT mention you are an AI. " +
     "Do NOT include markdown or bullet lists unless the user asks. " +
     (meta ? `\n${meta}` : "") +
-    "\n\nReply as the person on the other side of the chat (seller or buyer), matching the tone." 
+    "\n\nReply as the person on the other side of the chat (seller or buyer), matching the tone and negotiating naturally."
   );
 }
 
-export async function generateAiChatReply({
+export async function generateNegotiationAssistantReply({
   userText,
   listingContext,
   chatHistory = [],
-  apiKey,
 }: AiChatAssistParams): Promise<string> {
-  const systemPrompt = buildSystemPrompt(listingContext);
+  const systemPrompt = buildNegotiationPrompt(listingContext);
 
   const history: GeminiChatMessage[] = chatHistory.map((m) => ({
     role: m.role === "model" ? "model" : "user",
@@ -55,11 +53,12 @@ export async function generateAiChatReply({
   const prompt = `${systemPrompt}\n\nUser message: ${userText}\n\nDraft reply:`;
 
   return generateGeminiReply({
-    apiKey,
     prompt,
     model: "gemini-3.5-flash",
     fallbackModels: ["gemini-2.0-flash", "gemini-1.5-flash"],
     chatHistory: history,
   });
 }
+
+export const generateAiChatReply = generateNegotiationAssistantReply;
 

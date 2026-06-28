@@ -82,6 +82,8 @@ export default function IDUploadScreen() {
   const [frontImage, setFrontImage] = useState<string | null>(null);
   const [backImage, setBackImage] = useState<string | null>(null);
   const [selfieImageBase64, setSelfieImageBase64] = useState<string | null>(null);
+  const [submissionComplete, setSubmissionComplete] = useState(false);
+  const [submissionNote, setSubmissionNote] = useState<string | null>(null);
 
   // ── Scan animation state ─────────────────────────────────────────────────
   const [frontScanComplete, setFrontScanComplete] = useState(false);
@@ -98,8 +100,16 @@ export default function IDUploadScreen() {
 
   const handleBack = useCallback(() => {
     const idx = STEPS.indexOf(step);
-    if (idx > 0) setStep(STEPS[idx - 1]);
+    if (idx > 0) {
+      setSubmissionComplete(false);
+      setSubmissionNote(null);
+      setStep(STEPS[idx - 1]);
+    }
   }, [step]);
+
+  const handleContinueToWelcome = useCallback(() => {
+    router.replace("/home");
+  }, [router]);
 
   // ─── Image picking ───────────────────────────────────────────────────────
   const requestImagePermissions = useCallback(
@@ -147,6 +157,8 @@ export default function IDUploadScreen() {
             setBackScanComplete(false);
             setBackImage(uri);
           }
+          setSubmissionComplete(false);
+          setSubmissionNote(null);
         }
       } catch (error) {
         console.error("Image picking error:", error);
@@ -167,6 +179,8 @@ export default function IDUploadScreen() {
       setBackScanComplete(false);
       setStep("back");
     }
+    setSubmissionComplete(false);
+    setSubmissionNote(null);
   }, []);
 
   // ─── Final upload ─────────────────────────────────────────────────────────
@@ -200,13 +214,12 @@ export default function IDUploadScreen() {
         idQualityAt: new Date().toISOString(),
       });
 
-      Alert.alert(
-        "Profile saved",
+      setSubmissionNote(
         idQuality.ok
-          ? "Your ID and profile photo are saved. You can continue to the home screen while admin review is added later."
-          : "We received your ID images, but something looks off. Your profile is saved and you can continue to the home screen.",
-        [{ text: "OK", onPress: () => router.replace("/home") }]
+          ? "Your ID and profile photo are saved. You can continue to the welcome screen while admin review is added later."
+          : "We received your ID images, but something looks off. Your profile is saved and you can still continue to the welcome screen."
       );
+      setSubmissionComplete(true);
     } catch (error) {
       console.error("ID upload failed:", error);
       Alert.alert(
@@ -216,7 +229,7 @@ export default function IDUploadScreen() {
     } finally {
       setUploading(false);
     }
-  }, [frontImage, backImage, selfieImageBase64, router]);
+  }, [frontImage, backImage, selfieImageBase64]);
 
   // ─── Render: front / back capture step ───────────────────────────────────
   const renderCaptureStep = useCallback(
@@ -402,31 +415,52 @@ export default function IDUploadScreen() {
           </View>
         )}
 
-        <TouchableOpacity
-          style={[styles.primaryButton, uploading && styles.primaryButtonDisabled]}
-          onPress={uploadID}
-          disabled={uploading}
-          activeOpacity={0.85}
-        >
-            {uploading ? (
-            <ActivityIndicator color="#fff" />
-          ) : (
-            <>
-              <Ionicons name="shield-checkmark" size={18} color="#fff" />
-              <Text style={styles.primaryButtonText}>Submit for review</Text>
-            </>
-          )}
-        </TouchableOpacity>
+        {submissionComplete ? (
+          <View style={styles.successCard}>
+            <View style={styles.successIconWrap}>
+              <Ionicons name="checkmark-circle" size={30} color="#16a34a" />
+            </View>
+            <Text style={styles.successTitle}>Upload complete</Text>
+            <Text style={styles.successBody}>{submissionNote}</Text>
 
-        <View style={styles.securityNote}>
-          <Ionicons name="lock-closed-outline" size={14} color={theme.subtext} />
-          <Text style={styles.securityNoteText}>
-            Processed securely. Only verified info is stored — your photos are not retained.
-          </Text>
-        </View>
+            <TouchableOpacity
+              style={styles.primaryButton}
+              onPress={handleContinueToWelcome}
+              activeOpacity={0.85}
+            >
+              <Text style={styles.primaryButtonText}>Continue to welcome screen</Text>
+              <Ionicons name="arrow-forward" size={18} color="#fff" />
+            </TouchableOpacity>
+          </View>
+        ) : (
+          <>
+            <TouchableOpacity
+              style={[styles.primaryButton, uploading && styles.primaryButtonDisabled]}
+              onPress={uploadID}
+              disabled={uploading}
+              activeOpacity={0.85}
+            >
+              {uploading ? (
+                <ActivityIndicator color="#fff" />
+              ) : (
+                <>
+                  <Ionicons name="shield-checkmark" size={18} color="#fff" />
+                  <Text style={styles.primaryButtonText}>Submit for review</Text>
+                </>
+              )}
+            </TouchableOpacity>
+
+            <View style={styles.securityNote}>
+              <Ionicons name="lock-closed-outline" size={14} color={theme.subtext} />
+              <Text style={styles.securityNoteText}>
+                Processed securely. Only verified info is stored — your photos are not retained.
+              </Text>
+            </View>
+          </>
+        )}
       </>
     ),
-    [frontImage, backImage, selfieImageBase64, handleRetake, uploading, uploadID, styles, theme]
+    [frontImage, backImage, selfieImageBase64, handleRetake, uploading, uploadID, styles, theme, submissionComplete, submissionNote, handleContinueToWelcome]
   );
 
   // ─── Root render ──────────────────────────────────────────────────────────
@@ -667,6 +701,35 @@ const getStyles = (theme: any) =>
     },
     primaryButtonDisabled: { backgroundColor: theme.secondary, opacity: 0.6 },
     primaryButtonText: { fontSize: 15, fontWeight: "800", color: theme.primaryText ?? "#fff" },
+    successCard: {
+      borderRadius: CARD_RADIUS,
+      borderWidth: 1,
+      borderColor: theme.border,
+      backgroundColor: theme.surface,
+      padding: 18,
+      gap: 12,
+      alignItems: "center",
+    },
+    successIconWrap: {
+      width: 56,
+      height: 56,
+      borderRadius: 28,
+      backgroundColor: "rgba(22, 163, 74, 0.1)",
+      alignItems: "center",
+      justifyContent: "center",
+    },
+    successTitle: {
+      fontSize: 20,
+      fontWeight: "900",
+      color: theme.text,
+      textAlign: "center",
+    },
+    successBody: {
+      fontSize: 14,
+      lineHeight: 20,
+      color: theme.subtext,
+      textAlign: "center",
+    },
     reviewCard: { borderRadius: CARD_RADIUS, borderWidth: 1, borderColor: theme.border, backgroundColor: theme.surface, overflow: "hidden" },
     reviewCardHeader: {
       flexDirection: "row",

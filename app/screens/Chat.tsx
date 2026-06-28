@@ -32,9 +32,7 @@ import {
   markConversationAsRead,
   Message,
 } from "../../services/chatService";
-import { generateAiChatReply } from "../../services/aiChatService";
-import { getGeminiApiKey } from "../../services/geminiService";
-import { moderateUserMessage } from "../../services/moderationService";
+import { generateNegotiationAssistantReply } from "../../services/aiChatService";
 import { useThemeMode } from "../theme";
 import ScreenTransition from "../components/ScreenTransition";
 
@@ -256,50 +254,12 @@ export default function ChatScreen() {
 
     const pendingId = appendPendingMessage(currentUser.uid, text);
     setInputText("");
-    let finalText = text;
-
-    // Moderation / safety layer
     setSending(true);
     try {
-      let moderation = {
-        allowed: true,
-        rewrite: undefined as string | undefined,
-        reason: undefined as string | undefined,
-      };
-
-      try {
-        moderation = await moderateUserMessage({
-          userText: text,
-          listingContext: {
-            listingTitle: listingTitleValue,
-            listingPrice: listingPriceValue,
-            sellerName: resolvedSellerName,
-            buyerName: currentUser.displayName ?? "Buyer",
-          },
-        }) as typeof moderation;
-      } catch (moderationError) {
-        console.warn(
-          "Moderation unavailable, sending without rewrite:",
-          moderationError,
-        );
-      }
-
-      if (!moderation.allowed) {
-        console.warn("Message blocked by moderation:", moderation);
-        clearPendingMessage(pendingId);
-        setInputText(text);
-        Alert.alert(
-          "Message blocked",
-          moderation.reason || "This message looks invalid or unsafe.",
-        );
-        return;
-      }
-
-      finalText = moderation.rewrite?.trim() ? moderation.rewrite : text;
       await sendMessage(
         conversationId,
         currentUser.uid,
-        finalText,
+        text,
         participants,
       );
       clearPendingMessage(pendingId);
@@ -321,10 +281,6 @@ export default function ChatScreen() {
     sending,
     conversationId,
     participants,
-    listingTitleValue,
-    listingPriceValue,
-    resolvedSellerName,
-    currentUser.displayName,
     currentUser.uid,
     appendPendingMessage,
     clearPendingMessage,
@@ -336,47 +292,11 @@ export default function ChatScreen() {
       if (!trimmed || !conversationId) return;
 
       const pendingId = appendPendingMessage(currentUser.uid, trimmed);
-
-      // Moderation / safety layer
       try {
-        let moderation: Awaited<ReturnType<typeof moderateUserMessage>> = {
-          allowed: true,
-        };
-
-        try {
-          moderation = await moderateUserMessage({
-            userText: trimmed,
-            listingContext: {
-              listingTitle: listingTitleValue,
-              listingPrice: listingPriceValue,
-              sellerName: resolvedSellerName,
-              buyerName: currentUser.displayName ?? "Buyer",
-            },
-          });
-        } catch (moderationError) {
-          console.warn(
-            "Moderation unavailable, sending quick reply anyway:",
-            moderationError,
-          );
-        }
-
-        if (!moderation.allowed) {
-          console.warn("Quick reply blocked by moderation:", moderation);
-          clearPendingMessage(pendingId);
-          Alert.alert(
-            "Message blocked",
-            moderation.reason || "This message looks invalid or unsafe.",
-          );
-          return;
-        }
-
-        const finalText = moderation.rewrite?.trim()
-          ? moderation.rewrite
-          : trimmed;
         await sendMessage(
           conversationId,
           currentUser.uid,
-          finalText,
+          trimmed,
           participants,
         );
         clearPendingMessage(pendingId);
@@ -395,28 +315,15 @@ export default function ChatScreen() {
       conversationId,
       currentUser.uid,
       participants,
-      listingTitleValue,
-      listingPriceValue,
-      resolvedSellerName,
-      currentUser.displayName,
       appendPendingMessage,
       clearPendingMessage,
     ],
   );
 
   const handleAiReply = useCallback(async () => {
-    if (!conversationId) return;
-    if (aiThinking) return;
+    if (!conversationId || aiThinking) return;
 
-    const apiKey = getGeminiApiKey();
-    if (!apiKey) {
-      console.warn(
-        "Gemini API key missing. Set EXPO_PUBLIC_GEMINI_API_KEY in your environment.",
-      );
-      return;
-    }
-
-    // Use the last user message in this conversation as the AI input.
+    // Use the last incoming message as the negotiation context.
 
     const lastUserMessage = [...messages]
       .reverse()
@@ -427,26 +334,9 @@ export default function ChatScreen() {
       return;
     }
 
-    // Moderation / safety layer (avoid generating replies to unsafe content)
-    const moderation = await moderateUserMessage({
-      userText,
-      listingContext: {
-        listingTitle: listingTitleValue,
-        listingPrice: listingPriceValue,
-        sellerName: resolvedSellerName,
-        buyerName: currentUser.displayName ?? "Buyer",
-      },
-    });
-
-    if (!moderation.allowed) {
-      console.warn("AI reply blocked by moderation:", moderation);
-      return;
-    }
-
     setAiThinking(true);
     try {
-      const reply = await generateAiChatReply({
-        apiKey,
+      const reply = await generateNegotiationAssistantReply({
         userText,
         listingContext: {
           listingTitle: listingTitleValue,
@@ -731,15 +621,15 @@ export default function ChatScreen() {
             blurOnSubmit={false}
           />
 
-          <TouchableOpacity
-            style={[
-              styles.aiBtn,
-              (!messages.length || aiThinking) && styles.sendBtnOff,
-            ]}
-            onPress={handleAiReply}
-            disabled={aiThinking || !messages.length}
-            activeOpacity={0.8}
-          >
+            <TouchableOpacity
+              style={[
+                styles.aiBtn,
+                (!messages.length || aiThinking) && styles.sendBtnOff,
+              ]}
+              onPress={handleAiReply}
+              disabled={aiThinking || !messages.length}
+              activeOpacity={0.8}
+            >
             {aiThinking ? (
               <ActivityIndicator size="small" color={theme.primaryText} />
             ) : (

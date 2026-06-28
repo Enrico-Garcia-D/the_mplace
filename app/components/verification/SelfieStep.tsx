@@ -191,6 +191,17 @@ export function SelfieStep({ onComplete, onBack, theme, styles }: SelfieStepProp
     return (
       <View style={local.root}>
         <View style={local.captureRoot}>
+          <View style={local.navRow}>
+            <TouchableOpacity
+              onPress={onBack}
+              style={local.backButton}
+              activeOpacity={0.75}
+            >
+              <Ionicons name="arrow-back" size={18} color={theme.text} />
+              <Text style={[local.backButtonText, { color: theme.text }]}>Previous</Text>
+            </TouchableOpacity>
+          </View>
+
           <View style={styles.stepHeader}>
             <Text style={styles.stepTitle}>Preview your selfie</Text>
             <Text style={styles.stepSubtitle}>
@@ -221,15 +232,11 @@ export function SelfieStep({ onComplete, onBack, theme, styles }: SelfieStepProp
                 onPress={() => onComplete(selfieBase64)}
                 activeOpacity={0.85}
               >
-                <Text style={styles.primaryButtonText}>Use this photo</Text>
+                <Text style={styles.primaryButtonText}>Continue with this photo</Text>
                 <Ionicons name="checkmark" size={18} color="#fff" />
               </TouchableOpacity>
             )}
           </View>
-
-          <TouchableOpacity onPress={onBack} activeOpacity={0.75} style={local.backLinkWrap}>
-            <Text style={[local.backLink, { color: theme.subtext }]}>Back to ID photo</Text>
-          </TouchableOpacity>
         </View>
       </View>
     );
@@ -238,6 +245,17 @@ export function SelfieStep({ onComplete, onBack, theme, styles }: SelfieStepProp
   return (
     <View style={local.root}>
       <View style={local.captureRoot}>
+        <View style={local.navRow}>
+          <TouchableOpacity
+            onPress={onBack}
+            style={local.backButton}
+            activeOpacity={0.75}
+          >
+            <Ionicons name="arrow-back" size={18} color={theme.text} />
+            <Text style={[local.backButtonText, { color: theme.text }]}>Previous</Text>
+          </TouchableOpacity>
+        </View>
+
         <View style={styles.stepHeader}>
           <Text style={styles.stepTitle}>Take a live selfie</Text>
           <Text style={styles.stepSubtitle}>
@@ -402,20 +420,30 @@ const local = StyleSheet.create({
     lineHeight: 20,
     textAlign: "center",
   },
+  navRow: {
+    width: "100%",
+    paddingHorizontal: 20,
+    paddingTop: 6,
+    alignItems: "flex-start",
+  },
+  backButton: {
+    flexDirection: "row",
+    alignItems: "center",
+    gap: 6,
+    paddingVertical: 8,
+    paddingHorizontal: 10,
+    borderRadius: 999,
+    backgroundColor: "rgba(255,255,255,0.75)",
+  },
+  backButtonText: {
+    fontSize: 13,
+    fontWeight: "700",
+  },
   actionRow: {
     width: "100%",
     flexDirection: "row",
     gap: 12,
     paddingHorizontal: 20,
-  },
-  backLinkWrap: {
-    paddingTop: 2,
-    paddingBottom: 8,
-  },
-  backLink: {
-    fontSize: 13,
-    fontWeight: "700",
-    textDecorationLine: "underline",
   },
 });
 
