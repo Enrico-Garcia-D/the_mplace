@@ -76,6 +76,11 @@ Audit of the app and Cloud Functions, 2026-12-18. Source: code read, `npm audit`
 - **Status:** Fixed (verified: `tsc`, lint, bundle export).
 - Home feed now paginates (24 per page, cursor); chat messages (200), conversations (50) and notifications (50) are limited.
 
+## F-013: CI preview build failed on the runner JDK
+- **Status:** Fixed (not yet verified: needs a green run of `preview.yml` on `main`).
+- **Evidence:** `react-native-screens`, `worklets` and `nitro-modules` `configureCMake` failed with "restricted method in java.lang.System", same as Java 25 locally.
+- **Fix:** `actions/setup-java` with Temurin 17 in `.github/workflows/preview.yml`; Node raised to 22.
+
 ## F-012: Install, lint and config errors
 - **Status:** Fixed (verified: `npm install`, `tsc`, lint, `expo export`).
 - Server-only dependencies moved to `functions/package.json`; 26 React Compiler lint errors fixed; invalid `splashIcon` removed from `app.json`; light-mode status bar fixed; dark mode detection no longer compares a color string.

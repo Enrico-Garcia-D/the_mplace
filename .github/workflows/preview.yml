@@ -19,7 +19,14 @@ jobs:
       - name: Setup Node
         uses: actions/setup-node@v4
         with:
-          node-version: 20
+          node-version: 22
+
+      # Gradle/CMake fail on the runner's default (newer) JDK; the build needs 17
+      - name: Setup Java
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 17
 
       # 3. Setup Expo and EAS CLI
       - name: Setup Expo
