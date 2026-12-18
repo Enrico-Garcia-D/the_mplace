@@ -1,8 +1,8 @@
 import { useState, useEffect } from "react";
 import { collection, query, where, onSnapshot } from "firebase/firestore";
-import { db } from "../../services/firebase";
-import { subscribeToConversations } from "../../services/chatService";
-import { useAuthUid } from "./useAuthUid";
+import { db } from "@/services/firebase";
+import { subscribeToConversations } from "@/services/chatService";
+import { useAuthUid } from "@/hooks/useAuthUid";
 
 export function useUnreadNotifications() {
   const uid = useAuthUid();

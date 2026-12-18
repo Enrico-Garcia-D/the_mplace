@@ -1,11 +1,17 @@
 import { Stack, useRouter } from 'expo-router';
+import * as SplashScreen from 'expo-splash-screen';
+import { StatusBar } from 'expo-status-bar';
+import { useFonts } from 'expo-font';
+import { Inter_400Regular } from '@expo-google-fonts/inter/400Regular';
+import { Inter_600SemiBold } from '@expo-google-fonts/inter/600SemiBold';
 import { useEffect } from 'react';
-import { ActivityIndicator, StyleSheet, View } from 'react-native';
-import { useAuthRedirect } from './hooks/useAuthRedirect';
-import { ThemeModeProvider, useTheme } from './theme';
-import DefaultBackground from './components/DefaultBackground';
+import { useAuthRedirect } from '@/hooks/useAuthRedirect';
+import { ThemeModeProvider, useThemeMode } from '@/theme';
+import DefaultBackground from '@/components/DefaultBackground';
 
 import { addNotificationResponseHandler, configureNotifications } from '../services/notificationService';
+
+SplashScreen.preventAutoHideAsync().catch(() => {});
 
 const rootStackScreenOptions = {
   headerShown: false,
@@ -44,6 +50,7 @@ function toNotificationResponseData(data: Record<string, unknown>): Notification
 
 export default function RootLayout() {
   const isReady = useAuthRedirect();
+  const [fontsLoaded, fontError] = useFonts({ Inter_400Regular, Inter_600SemiBold });
   const router = useRouter();
 
   useEffect(() => {
@@ -97,24 +104,28 @@ export default function RootLayout() {
 
   return (
     <ThemeModeProvider>
-      <RootShell isReady={isReady} />
+      <RootShell isReady={isReady && (fontsLoaded || !!fontError)} />
     </ThemeModeProvider>
   );
 }
 
 function RootShell({ isReady }: { isReady: boolean }) {
-  const theme = useTheme();
+  const { ready: themeReady, isDarkMode } = useThemeMode();
+  const appReady = isReady && themeReady;
 
-  if (!isReady) {
-    return (
-      <View style={styles.center}>
-        <ActivityIndicator size="large" color={theme.primary} />
-      </View>
-    );
+  useEffect(() => {
+    if (appReady) {
+      SplashScreen.hideAsync().catch(() => {});
+    }
+  }, [appReady]);
+
+  if (!appReady) {
+    return null;
   }
 
   return (
     <DefaultBackground>
+      <StatusBar style={isDarkMode ? 'light' : 'dark'} />
       <Stack screenOptions={rootStackScreenOptions}>
         <Stack.Screen name="index" options={{ animation: 'fade' }} />
         <Stack.Screen name="login" options={{ animation: 'fade' }} />
@@ -134,11 +145,3 @@ function RootShell({ isReady }: { isReady: boolean }) {
     </DefaultBackground>
   );
 }
-
-const styles = StyleSheet.create({
-  center: {
-    flex: 1,
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
-});

@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
-import { subscribeToConversations } from "../../services/chatService";
-import { useAuthUid } from "./useAuthUid";
+import { subscribeToConversations } from "@/services/chatService";
+import { useAuthUid } from "@/hooks/useAuthUid";
 
 export function useUnreadMessages() {
   const uid = useAuthUid();

@@ -1,6 +1,7 @@
 import React from 'react';
-import { View, Text, StyleSheet, TouchableOpacity } from 'react-native';
-import { Ionicons } from '@expo/vector-icons';
+import { View, StyleSheet, TouchableOpacity } from "react-native";
+import { Text } from "@/components/AppText";
+import Ionicons from "@expo/vector-icons/Ionicons";
 
 interface VerificationOverlayProps {
   status: string | null;
@@ -16,7 +17,7 @@ export function VerificationOverlay({
   onClose,
 }: VerificationOverlayProps) {
   const isPending = status === 'pending';
-  const isDark = theme.background === '#061224';
+  const isDark = theme.isDark;
 
   return (
     <View
@@ -46,7 +47,7 @@ export function VerificationOverlay({
           onPress={onClose}
           style={{ position: 'absolute', top: 15, right: 15 }}
         >
-          <Ionicons name="close" size={24} color={theme.subtext} />
+          <Ionicons name="close-outline" size={24} color={theme.subtext} />
         </TouchableOpacity>
 
         <View

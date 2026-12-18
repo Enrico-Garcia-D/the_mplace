@@ -1,11 +1,13 @@
 import React, { useEffect, useState } from "react";
-import { View, Text, FlatList, Image, TouchableOpacity, StyleSheet, ActivityIndicator } from "react-native";
+import { View, FlatList, TouchableOpacity, StyleSheet, ActivityIndicator } from "react-native";
+import { Text } from "@/components/AppText";
+import { Image } from "expo-image";
 import { collection, query, where, getDocs, documentId } from "firebase/firestore";
 import { db } from "../services/firebase";
-import { useSavedItems } from "./hooks/useSavedItems";
+import { useSavedItems } from "@/hooks/useSavedItems";
 import { useRouter } from "expo-router";
-import { Ionicons } from "@expo/vector-icons";
-import ScreenTransition from "./components/ScreenTransition";
+import Ionicons from "@expo/vector-icons/Ionicons";
+import ScreenTransition from "@/components/ScreenTransition";
 
 export default function SavedListings() {
   const { savedIds, loading: loadingIds } = useSavedItems();
@@ -57,7 +59,7 @@ export default function SavedListings() {
       {/* Simple Header */}
       <View style={styles.header}>
         <TouchableOpacity onPress={() => router.back()} style={styles.backBtn}>
-          <Ionicons name="arrow-back" size={24} color="#1f2937" />
+          <Ionicons name="arrow-back-outline" size={24} color="#1f2937" />
         </TouchableOpacity>
         <Text style={styles.headerTitle}>Saved Items</Text>
         <View style={{ width: 40 }} />
@@ -82,7 +84,7 @@ export default function SavedListings() {
                 <Text style={styles.title} numberOfLines={1}>{item.title}</Text>
                 <Text style={styles.price}>₱{Number(item.price).toLocaleString()}</Text>
               </View>
-              <Ionicons name="chevron-forward" size={18} color="#cbd5e1" />
+              <Ionicons name="chevron-forward-outline" size={18} color="#cbd5e1" />
             </TouchableOpacity>
           )}
           contentContainerStyle={{ padding: 16 }}

@@ -1,19 +1,14 @@
 // app/notifications.tsx
 import React, { useEffect, useState, useMemo } from "react";
-import {
-  View,
-  Text,
-  StyleSheet,
-  FlatList,
-  TouchableOpacity,
-  ActivityIndicator,
-} from "react-native";
-import { Ionicons } from "@expo/vector-icons";
+import { View, StyleSheet, FlatList, TouchableOpacity, ActivityIndicator } from "react-native";
+import { Text } from "@/components/AppText";
+import Ionicons from "@expo/vector-icons/Ionicons";
 import { useRouter } from "expo-router";
 import {
   collection,
   query,
   orderBy,
+  limit,
   onSnapshot,
   updateDoc,
   doc,
@@ -25,9 +20,9 @@ import {
   markConversationAsRead,
   subscribeToConversations,
 } from "../services/chatService";
-import { useTheme } from "./theme";
-import { useAuthUid } from "./hooks/useAuthUid";
-import ScreenTransition from "./components/ScreenTransition";
+import { useTheme } from "@/theme";
+import { useAuthUid } from "@/hooks/useAuthUid";
+import ScreenTransition from "@/components/ScreenTransition";
 
 interface AppNotification {
   id: string;
@@ -67,6 +62,7 @@ export default function NotificationsScreen() {
     const q = query(
       collection(db, "notifications", uid, "items"),
       orderBy("createdAt", "desc"),
+      limit(50),
     );
 
     const unsub = onSnapshot(
@@ -224,11 +220,11 @@ export default function NotificationsScreen() {
   const iconForType = (type: string) => {
     switch (type) {
       case "new_message":
-        return "chatbubble-ellipses";
+        return "chatbubble-ellipses-outline";
       case "new_review":
         return "star";
       default:
-        return "notifications";
+        return "notifications-outline";
     }
   };
 
@@ -241,7 +237,7 @@ export default function NotificationsScreen() {
           style={styles.backButton}
           onPress={() => router.back()}
         >
-          <Ionicons name="arrow-back" size={22} color={theme.text} />
+          <Ionicons name="arrow-back-outline" size={22} color={theme.text} />
         </TouchableOpacity>
         <Text style={styles.headerTitle}>Notifications</Text>
         {unreadCount > 0 ? (
@@ -255,7 +251,7 @@ export default function NotificationsScreen() {
 
       {isLoading ? (
         <View style={styles.loadingContainer}>
-          <ActivityIndicator size="large" color="#0f766e" />
+          <ActivityIndicator size="large" color={theme.primary} />
         </View>
       ) : visibleNotifications.length === 0 ? (
         <View style={styles.emptyContainer}>
@@ -287,7 +283,7 @@ export default function NotificationsScreen() {
                 <Ionicons
                   name={iconForType(item.type) as any}
                   size={20}
-                  color={!item.read ? "#0f766e" : theme.subtext}
+                  color={!item.read ? theme.primary : theme.subtext}
                 />
               </View>
               <View style={styles.notifContent}>

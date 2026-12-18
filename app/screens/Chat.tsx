@@ -6,23 +6,11 @@ import React, {
   useCallback,
   useMemo,
 } from "react";
-import {
-  View,
-  Text,
-  StyleSheet,
-  FlatList,
-  TextInput,
-  TouchableOpacity,
-  KeyboardAvoidingView,
-  Platform,
-  Image,
-  ActivityIndicator,
-  SafeAreaView,
-  ListRenderItemInfo,
-  Alert,
-} from "react-native";
+import { View, StyleSheet, FlatList, TouchableOpacity, KeyboardAvoidingView, Platform, ActivityIndicator, SafeAreaView, ListRenderItemInfo, Alert } from "react-native";
+import { Text, TextInput } from "@/components/AppText";
+import { Image } from "expo-image";
 import { useLocalSearchParams, useRouter } from "expo-router";
-import { Ionicons } from "@expo/vector-icons";
+import Ionicons from "@expo/vector-icons/Ionicons";
 import { doc, getDoc, Timestamp } from "firebase/firestore";
 import { auth, db } from "../../services/firebase";
 import {
@@ -33,8 +21,8 @@ import {
   Message,
 } from "../../services/chatService";
 import { generateNegotiationAssistantReply } from "../../services/aiChatService";
-import { useThemeMode } from "../theme";
-import ScreenTransition from "../components/ScreenTransition";
+import { useThemeMode } from "@/theme";
+import ScreenTransition from "@/components/ScreenTransition";
 
 // ── Types ─────────────────────────────────────────────────────────────────────
 
@@ -477,11 +465,11 @@ export default function ChatScreen() {
       {/* Header */}
       <View style={styles.header}>
         <TouchableOpacity onPress={() => router.back()} style={styles.backBtn}>
-          <Ionicons name="chevron-back" size={24} color={theme.text} />
+          <Ionicons name="chevron-back-outline" size={24} color={theme.text} />
         </TouchableOpacity>
         <View style={styles.headerCenter}>
           <View style={styles.avatar}>
-            <Ionicons name="person" size={18} color={theme.primary} />
+            <Ionicons name="person-outline" size={18} color={theme.primary} />
           </View>
           <View>
             <Text style={styles.headerName} numberOfLines={1}>
@@ -538,7 +526,7 @@ export default function ChatScreen() {
             </Text>
           ) : null}
         </View>
-        <Ionicons name="chevron-forward" size={16} color={theme.secondary} />
+        <Ionicons name="chevron-forward-outline" size={16} color={theme.secondary} />
       </TouchableOpacity>
 
       {/* Messages + input */}
@@ -633,7 +621,7 @@ export default function ChatScreen() {
             {aiThinking ? (
               <ActivityIndicator size="small" color={theme.primaryText} />
             ) : (
-              <Ionicons name="sparkles" size={18} color={theme.primaryText} />
+              <Ionicons name="sparkles-outline" size={18} color={theme.primaryText} />
             )}
           </TouchableOpacity>
 
@@ -649,7 +637,7 @@ export default function ChatScreen() {
             {sending ? (
               <ActivityIndicator size="small" color={theme.primaryText} />
             ) : (
-              <Ionicons name="send" size={18} color={theme.primaryText} />
+              <Ionicons name="send-outline" size={18} color={theme.primaryText} />
             )}
           </TouchableOpacity>
         </View>
@@ -670,12 +658,12 @@ const getStyles = (theme: any) =>
       paddingVertical: 10,
       gap: 8,
       backgroundColor:
-        theme.background === "#061224"
+        theme.isDark
           ? "rgba(11,29,54,0.92)"
           : "rgba(255,255,255,0.68)",
       borderBottomWidth: 1,
       borderBottomColor:
-        theme.background === "#061224"
+        theme.isDark
           ? "rgba(91,183,255,0.16)"
           : "rgba(255,255,255,0.72)",
     },
@@ -691,7 +679,7 @@ const getStyles = (theme: any) =>
       height: 38,
       borderRadius: 19,
       backgroundColor:
-        theme.background === "#061224" ? "rgba(91,183,255,0.14)" : "#ccfbf1",
+        theme.isDark ? "rgba(91,183,255,0.14)" : "#ccfbf1",
       alignItems: "center",
       justifyContent: "center",
     },
@@ -712,7 +700,7 @@ const getStyles = (theme: any) =>
       alignItems: "center",
       gap: 4,
       backgroundColor:
-        theme.background === "#061224"
+        theme.isDark
           ? "rgba(91,183,255,0.10)"
           : "rgba(15,118,110,0.12)",
       borderWidth: 0,
@@ -732,13 +720,13 @@ const getStyles = (theme: any) =>
       marginVertical: 8,
       padding: 12,
       backgroundColor:
-        theme.background === "#061224"
+        theme.isDark
           ? "rgba(11,29,54,0.90)"
           : "rgba(255,255,255,0.64)",
       borderRadius: 24,
       borderWidth: 1,
       borderColor:
-        theme.background === "#061224"
+        theme.isDark
           ? "rgba(91,183,255,0.16)"
           : "rgba(255,255,255,0.74)",
       shadowColor: "#071a33",
@@ -797,7 +785,7 @@ const getStyles = (theme: any) =>
     },
     theirBubble: {
       backgroundColor:
-        theme.background === "#061224"
+        theme.isDark
           ? "rgba(255,255,255,0.08)"
           : "rgba(255,255,255,0.80)",
       borderBottomLeftRadius: 18,
@@ -826,7 +814,7 @@ const getStyles = (theme: any) =>
     },
     quickRepliesOverlay: {
       backgroundColor:
-        theme.background === "#061224"
+        theme.isDark
           ? "rgba(11,29,54,0.92)"
           : "rgba(255,255,255,0.66)",
       borderWidth: 0,
@@ -844,7 +832,7 @@ const getStyles = (theme: any) =>
       paddingVertical: 10,
       borderTopWidth: 0,
       backgroundColor:
-        theme.background === "#061224"
+        theme.isDark
           ? "rgba(11,29,54,0.94)"
           : "rgba(255,255,255,0.68)",
       gap: 10,
@@ -854,7 +842,7 @@ const getStyles = (theme: any) =>
       minHeight: 42,
       maxHeight: 100,
       backgroundColor:
-        theme.background === "#061224"
+        theme.isDark
           ? "rgba(255,255,255,0.06)"
           : "rgba(248,250,252,0.9)",
       borderRadius: 24,
@@ -872,7 +860,7 @@ const getStyles = (theme: any) =>
     },
     quickChip: {
       backgroundColor:
-        theme.background === "#061224"
+        theme.isDark
           ? "rgba(91,183,255,0.10)"
           : "rgba(15,118,110,0.12)",
       borderWidth: 0,

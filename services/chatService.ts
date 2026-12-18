@@ -9,6 +9,7 @@ import {
   query,
   where,
   orderBy,
+  limit,
   onSnapshot,
   serverTimestamp,
   increment,
@@ -143,20 +144,26 @@ export async function sendMessage(
   }
 }
 
+const MESSAGE_WINDOW = 200;
+const CONVERSATION_WINDOW = 50;
+
 export function subscribeToMessages(
   conversationId: string,
   callback: (messages: Message[]) => void,
 ): Unsubscribe {
   const q = query(
     collection(db, "conversations", conversationId, "messages"),
-    orderBy("createdAt", "asc"),
+    orderBy("createdAt", "desc"),
+    limit(MESSAGE_WINDOW),
   );
   return onSnapshot(q, (snap) => {
     callback(
-      snap.docs.map((d) => ({
-        id: d.id,
-        ...(d.data() as Omit<Message, "id">),
-      })),
+      snap.docs
+        .map((d) => ({
+          id: d.id,
+          ...(d.data() as Omit<Message, "id">),
+        }))
+        .reverse(),
     );
   });
 }
@@ -169,6 +176,7 @@ export function subscribeToConversations(
     collection(db, "conversations"),
     where("participants", "array-contains", uid),
     orderBy("lastMessageTime", "desc"),
+    limit(CONVERSATION_WINDOW),
   );
   return onSnapshot(q, (snap) => {
     callback(

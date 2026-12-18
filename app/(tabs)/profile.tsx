@@ -1,19 +1,13 @@
 import React, { useMemo, useState, useEffect } from "react";
-import {
-  View,
-  Text,
-  StyleSheet,
-  TouchableOpacity,
-  Image,
-  ScrollView,
-  ActivityIndicator,
-} from "react-native";
-import { Ionicons } from "@expo/vector-icons";
+import { View, StyleSheet, TouchableOpacity, ScrollView, ActivityIndicator } from "react-native";
+import { Text } from "@/components/AppText";
+import { Image } from "expo-image";
+import Ionicons from "@expo/vector-icons/Ionicons";
 import { useRouter } from "expo-router";
 import { signOut } from "../../services/auth";
 import { auth, db } from "../../services/firebase";
-import { useThemeMode } from "../theme";
-import { SignOutConfirmation } from "../components/SignOutConfirmation";
+import { useThemeMode } from "@/theme";
+import { SignOutConfirmation } from "@/components/SignOutConfirmation";
 import {
   doc,
   getDoc,
@@ -26,10 +20,10 @@ import {
   getReviewSummary,
   SellerReview,
   subscribeToSellerReviews,
-} from "../hooks/useReviews";
-import { useSavedItems } from "../hooks/useSavedItems";
-import { useAuthUid } from "../hooks/useAuthUid";
-import ScreenTransition from "../components/ScreenTransition";
+} from "@/hooks/useReviews";
+import { useSavedItems } from "@/hooks/useSavedItems";
+import { useAuthUid } from "@/hooks/useAuthUid";
+import ScreenTransition from "@/components/ScreenTransition";
 
 export default function ProfileTab() {
   const { theme, mode } = useThemeMode();
@@ -115,7 +109,7 @@ export default function ProfileTab() {
     return (
       <ScreenTransition style={styles.loadingContainer}>
         <View style={styles.loadingContainer}>
-          <ActivityIndicator size="large" color="#0f766e" />
+          <ActivityIndicator size="large" color={theme.primary} />
         </View>
       </ScreenTransition>
     );
@@ -131,7 +125,7 @@ export default function ProfileTab() {
       {/* Verification Banner - Shows only when pending */}
       {user?.status === "pending" && (
         <View style={styles.pendingBanner}>
-          <Ionicons name="information-circle" size={20} color="#92400e" />
+          <Ionicons name="information-circle-outline" size={20} color="#92400e" />
           <Text style={styles.pendingBannerText}>
             Your ID is currently being reviewed by our team.
           </Text>
@@ -144,7 +138,7 @@ export default function ProfileTab() {
           {avatarUri ? (
             <Image source={{ uri: avatarUri }} style={styles.avatarImage} />
           ) : (
-            <Ionicons name="person" size={36} color={theme.primary} />
+            <Ionicons name="person-outline" size={36} color={theme.primary} />
           )}
         </View>
         <View style={styles.userInfo}>
@@ -175,7 +169,7 @@ export default function ProfileTab() {
           ) : user?.status === "verified" ? (
             <View style={styles.verifiedBadge}>
               <Ionicons
-                name="shield-checkmark"
+                name="shield-checkmark-outline"
                 size={13}
                 color={theme.primary}
               />
@@ -245,7 +239,7 @@ export default function ProfileTab() {
                 See all {reviews.length} reviews
               </Text>
               <Ionicons
-                name="chevron-forward"
+                name="chevron-forward-outline"
                 size={14}
                 color={theme.primary}
               />
@@ -261,9 +255,9 @@ export default function ProfileTab() {
           activeOpacity={0.8}
           onPress={() => router.push("/my-listings")}
         >
-          <Ionicons name="list" size={20} color={theme.primary} />
+          <Ionicons name="list-outline" size={20} color={theme.primary} />
           <Text style={styles.menuLabel}>My Listings</Text>
-          <Ionicons name="chevron-forward" size={18} color={theme.secondary} />
+          <Ionicons name="chevron-forward-outline" size={18} color={theme.secondary} />
         </TouchableOpacity>
         <TouchableOpacity
           style={styles.menuItem}
@@ -292,7 +286,7 @@ export default function ProfileTab() {
               </Text>
             </View>
           )}
-          <Ionicons name="chevron-forward" size={18} color={theme.secondary} />
+          <Ionicons name="chevron-forward-outline" size={18} color={theme.secondary} />
         </TouchableOpacity>
         <TouchableOpacity
           style={styles.menuItem}
@@ -321,19 +315,19 @@ export default function ProfileTab() {
               </Text>
             </View>
           )}
-          <Ionicons name="chevron-forward" size={18} color={theme.secondary} />
+          <Ionicons name="chevron-forward-outline" size={18} color={theme.secondary} />
         </TouchableOpacity>
         <TouchableOpacity
           style={styles.menuItem}
           activeOpacity={0.8}
           onPress={() => router.push("/settings" as any)}
         >
-          <Ionicons name="settings" size={20} color={theme.primary} />
+          <Ionicons name="settings-outline" size={20} color={theme.primary} />
           <Text style={styles.menuLabel}>Settings</Text>
           <Text style={styles.menuValue}>
             {mode === 'automatic' ? 'Automatic' : mode === 'dark' ? 'Dark' : 'Light'}
           </Text>
-          <Ionicons name="chevron-forward" size={18} color={theme.secondary} />
+          <Ionicons name="chevron-forward-outline" size={18} color={theme.secondary} />
         </TouchableOpacity>
       </View>
 
@@ -361,8 +355,8 @@ export default function ProfileTab() {
 
 const getStyles = (theme: any) =>
   {
-    const glassBg = theme.background === '#061224' ? "rgba(11,29,54,0.90)" : "rgba(255,255,255,0.82)";
-    const glassBorder = theme.background === '#061224' ? "rgba(91,183,255,0.18)" : "rgba(203,213,225,0.92)";
+    const glassBg = theme.isDark ? "rgba(11,29,54,0.90)" : "rgba(255,255,255,0.82)";
+    const glassBorder = theme.isDark ? "rgba(91,183,255,0.18)" : "rgba(203,213,225,0.92)";
 
     return StyleSheet.create({
     container: { flex: 1, backgroundColor: 'transparent' },
@@ -393,7 +387,7 @@ const getStyles = (theme: any) =>
       width: 100,
       height: 100,
       borderRadius: 50,
-      backgroundColor: theme.background === '#061224' ? "rgba(91,183,255,0.14)" : theme.primarySoft,
+      backgroundColor: theme.isDark ? "rgba(91,183,255,0.14)" : theme.primarySoft,
       alignItems: "center",
       justifyContent: "center",
       overflow: "hidden",

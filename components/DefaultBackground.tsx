@@ -1,6 +1,6 @@
 import React, { ReactNode, useMemo } from "react";
 import { StyleSheet, View } from "react-native";
-import { ThemeColors, useThemeMode } from "../theme";
+import { ThemeColors, useThemeMode } from "@/theme";
 
 export default function DefaultBackground({ children }: { children: ReactNode }) {
   const { theme, isDarkMode } = useThemeMode();

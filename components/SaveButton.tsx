@@ -1,9 +1,9 @@
 import React, { useState, useEffect } from "react";
 import { TouchableOpacity, ActivityIndicator, Alert, StyleSheet, ViewStyle, Platform } from "react-native";
-import { Ionicons } from "@expo/vector-icons";
+import Ionicons from "@expo/vector-icons/Ionicons";
 import { doc, getDoc, updateDoc, arrayUnion, arrayRemove } from "firebase/firestore";
-import { db, auth } from "../../services/firebase"; // Adjust this path to your firebase config
-import { useTheme } from "../theme";
+import { db, auth } from "@/services/firebase"; // Adjust this path to your firebase config
+import { useTheme } from "@/theme";
 
 interface SaveButtonProps {
   listingId: string;

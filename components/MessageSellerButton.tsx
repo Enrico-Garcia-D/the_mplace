@@ -1,9 +1,10 @@
 import React, { useMemo, useState } from 'react';
-import { TouchableOpacity, Text, StyleSheet, ActivityIndicator, Alert, Platform } from 'react-native';
+import { TouchableOpacity, StyleSheet, ActivityIndicator, Alert, Platform } from "react-native";
+import { Text } from "@/components/AppText";
 import { useRouter } from 'expo-router';
-import { auth } from '../../services/firebase';
-import { ChatListing } from '../../services/chatService';
-import { useTheme } from '../theme';
+import { auth } from '@/services/firebase';
+import { ChatListing } from '@/services/chatService';
+import { useTheme } from '@/theme';
 
 interface Props {
   listing: ChatListing & { sellerUid: string; sellerName: string };

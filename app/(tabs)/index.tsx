@@ -1,41 +1,48 @@
-import React, { useMemo, useState, useEffect } from "react";
-import {
-  View,
-  Text,
-  StyleSheet,
-  ScrollView,
-  TextInput,
-  TouchableOpacity,
-  FlatList,
-  Image,
-  ActivityIndicator,
-  RefreshControl,
-  Modal,
-  Animated,
-  Pressable,
-  Dimensions,
-} from "react-native";
-import { Ionicons } from "@expo/vector-icons";
+import React, {
+  useCallback,
+  useMemo,
+  useRef,
+  useState,
+  useEffect,
+} from "react";
+import { View, StyleSheet, ScrollView, TouchableOpacity, FlatList, ActivityIndicator, RefreshControl, Modal, Animated, Pressable, Dimensions } from "react-native";
+import { Text, TextInput } from "@/components/AppText";
+import Ionicons from "@expo/vector-icons/Ionicons";
 import * as Location from "expo-location";
-import { useThemeMode } from "../theme";
-import ScreenTransition from "../components/ScreenTransition";
-import { collection, query, orderBy, onSnapshot } from "firebase/firestore";
+import { radius, useThemeMode, type ThemeColors } from "@/theme";
+import ScreenTransition from "@/components/ScreenTransition";
+import { ListingCard } from "@/components/ListingCard";
+import { ListingSkeletonGrid } from "@/components/ListingSkeleton";
+import type { Listing } from "@/types";
+import {
+  collection,
+  query,
+  orderBy,
+  limit,
+  startAfter,
+  getDocs,
+  type DocumentData,
+  type QueryConstraint,
+  type QueryDocumentSnapshot,
+} from "firebase/firestore";
 import { db } from "../../services/firebase";
-import { useRouter, useLocalSearchParams } from "expo-router";
+import { useRouter, useLocalSearchParams, useFocusEffect } from "expo-router";
 import { registerPushToken } from "../../services/notificationService";
-import { useAuthUid } from "../hooks/useAuthUid";
-import { useUnreadNotifications } from "../hooks/useUnreadNotifications";
+import { useAuthUid } from "@/hooks/useAuthUid";
+import { useUnreadNotifications } from "@/hooks/useUnreadNotifications";
 
 const { height: SCREEN_HEIGHT } = Dimensions.get("window");
+const PAGE_SIZE = 24;
+const STALE_AFTER_MS = 15_000;
 
 const CATEGORIES = [
-  { id: "all", label: "All", icon: "grid" },
-  { id: "electronics", label: "Electronics", icon: "phone-portrait" },
-  { id: "clothing", label: "Clothing", icon: "shirt" },
-  { id: "furniture", label: "Furniture", icon: "bed" },
-  { id: "food", label: "Food", icon: "fast-food" },
-  { id: "vehicles", label: "Vehicles", icon: "car" },
-  { id: "others", label: "Others", icon: "ellipsis-horizontal" },
+  { id: "all", label: "All" },
+  { id: "electronics", label: "Electronics" },
+  { id: "clothing", label: "Clothing" },
+  { id: "furniture", label: "Furniture" },
+  { id: "food", label: "Food" },
+  { id: "vehicles", label: "Vehicles" },
+  { id: "others", label: "Others" },
 ];
 
 const LOCATION_OPTIONS = [
@@ -61,8 +68,15 @@ const SORT_OPTIONS = [
 
 type SortId = "newest" | "oldest" | "price_asc" | "price_desc" | "title_asc";
 
+const keyExtractor = (item: Listing) => item.id;
+
+const createdMs = (item: Listing) => {
+  const time = item.createdAt ? new Date(item.createdAt).getTime() : 0;
+  return Number.isNaN(time) ? 0 : time;
+};
+
 export default function HomeTab() {
-  const { theme } = useThemeMode();
+  const { theme, isDarkMode } = useThemeMode();
   const styles = useMemo(() => getStyles(theme), [theme]);
   const [search, setSearch] = useState("");
   const params = useLocalSearchParams<{ searchQuery?: string }>();
@@ -73,25 +87,31 @@ export default function HomeTab() {
   const [locationSearch, setLocationSearch] = useState("");
   const [gpsLoading, setGpsLoading] = useState(false);
   const [locationError, setLocationError] = useState("");
-  const [listings, setListings] = useState<any[]>([]);
+  const [listings, setListings] = useState<Listing[]>([]);
   const [loading, setLoading] = useState(true);
   const [refreshing, setRefreshing] = useState(false);
-  const [now] = useState<number>(() => Date.now());
+  const [loadingMore, setLoadingMore] = useState(false);
+  const [loadError, setLoadError] = useState(false);
+  const cursorRef = useRef<QueryDocumentSnapshot<DocumentData> | null>(null);
+  const hasMoreRef = useRef(true);
+  const fetchingRef = useRef(false);
+  const lastFetchRef = useRef(0);
   const uid = useAuthUid();
   const unreadCount = useUnreadNotifications();
   const [sortBy, setSortBy] = useState<SortId>("newest");
   const [sortModalVisible, setSortModalVisible] = useState(false);
   const [slideAnim] = useState(() => new Animated.Value(SCREEN_HEIGHT));
 
-  useEffect(() => {
-    const nextSearch = Array.isArray(params.searchQuery)
-      ? params.searchQuery[0]
-      : params.searchQuery;
-
-    if (nextSearch) {
-      setSearch(nextSearch);
-    }
-  }, [params.searchQuery]);
+  // Sync the search box when a new ?searchQuery= param arrives
+  // (adjusting state during render instead of in an effect).
+  const paramSearch = Array.isArray(params.searchQuery)
+    ? params.searchQuery[0]
+    : params.searchQuery;
+  const [syncedParam, setSyncedParam] = useState<string | undefined>(undefined);
+  if (paramSearch !== syncedParam) {
+    setSyncedParam(paramSearch);
+    if (paramSearch) setSearch(paramSearch);
+  }
 
   const openSortModal = () => {
     setSortModalVisible(true);
@@ -129,15 +149,68 @@ export default function HomeTab() {
     setupNotifications();
   }, [uid]);
 
-  useEffect(() => {
-    const q = query(collection(db, "listings"), orderBy("createdAt", "desc"));
-    const unsubscribe = onSnapshot(q, (snap) => {
-      setListings(snap.docs.map((doc) => ({ id: doc.id, ...doc.data() })));
+  const fetchPage = useCallback(async (reset: boolean) => {
+    if (fetchingRef.current) return;
+    if (!reset && !hasMoreRef.current) return;
+    fetchingRef.current = true;
+
+    try {
+      const constraints: QueryConstraint[] = [orderBy("createdAt", "desc")];
+      if (!reset && cursorRef.current) {
+        constraints.push(startAfter(cursorRef.current));
+      }
+      constraints.push(limit(PAGE_SIZE));
+      const snap = await getDocs(
+        query(collection(db, "listings"), ...constraints),
+      );
+      const page = snap.docs.map(
+        (d) => ({ id: d.id, ...d.data() }) as Listing,
+      );
+      cursorRef.current = snap.docs[snap.docs.length - 1] ?? cursorRef.current;
+      hasMoreRef.current = snap.docs.length === PAGE_SIZE;
+      lastFetchRef.current = Date.now();
+      setListings((prev) => (reset ? page : [...prev, ...page]));
+      setLoadError(false);
+    } catch {
+      setLoadError(true);
+    } finally {
+      fetchingRef.current = false;
       setLoading(false);
       setRefreshing(false);
-    });
-    return unsubscribe;
+      setLoadingMore(false);
+    }
   }, []);
+
+  // Load on first focus and refresh when returning after a while (e.g. after posting).
+  useFocusEffect(
+    useCallback(() => {
+      if (Date.now() - lastFetchRef.current > STALE_AFTER_MS) {
+        void fetchPage(true);
+      }
+    }, [fetchPage]),
+  );
+
+  const handleRefresh = useCallback(() => {
+    setRefreshing(true);
+    void fetchPage(true);
+  }, [fetchPage]);
+
+  const handleEndReached = useCallback(() => {
+    if (!hasMoreRef.current || fetchingRef.current) return;
+    setLoadingMore(true);
+    void fetchPage(false);
+  }, [fetchPage]);
+
+  const openListing = useCallback(
+    (id: string) => router.navigate(`/listing/${id}` as any),
+    [router],
+  );
+
+  const clearFilters = () => {
+    setSearch("");
+    setSelectedCategory("all");
+    setSelectedLocation("All Locations");
+  };
 
   const filtered = useMemo(() => {
     const normalizedSearch = search.trim().toLowerCase();
@@ -164,16 +237,10 @@ export default function HomeTab() {
 
     switch (sortBy) {
       case "newest":
-        result = [...result].sort(
-          (a, b) =>
-            new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime(),
-        );
+        result = [...result].sort((a, b) => createdMs(b) - createdMs(a));
         break;
       case "oldest":
-        result = [...result].sort(
-          (a, b) =>
-            new Date(a.createdAt).getTime() - new Date(b.createdAt).getTime(),
-        );
+        result = [...result].sort((a, b) => createdMs(a) - createdMs(b));
         break;
       case "price_asc":
         result = [...result].sort(
@@ -194,17 +261,6 @@ export default function HomeTab() {
 
     return result;
   }, [listings, selectedCategory, search, selectedLocation, sortBy]);
-
-  const getTimeAgo = (isoDate: string) => {
-    if (!now) return "";
-    const diff = now - new Date(isoDate).getTime();
-    const mins = Math.floor(diff / 60000);
-    const hours = Math.floor(mins / 60);
-    const days = Math.floor(hours / 24);
-    if (days > 0) return `${days}d ago`;
-    if (hours > 0) return `${hours}h ago`;
-    return `${mins}m ago`;
-  };
 
   const getReverseGeocodedLocation = async (
     coords: Location.LocationObjectCoords,
@@ -257,12 +313,12 @@ export default function HomeTab() {
               onPress={() => setLocationOpen((prev) => !prev)}
               activeOpacity={0.8}
             >
-              <Ionicons name="location" size={14} color="#0f766e" />
+              <Ionicons name="location-outline" size={16} color={theme.text} />
               <Text style={styles.location}>{selectedLocation}</Text>
               <Ionicons
-                name={locationOpen ? "chevron-up" : "chevron-down"}
+                name={locationOpen ? "chevron-up-outline" : "chevron-down-outline"}
                 size={14}
-                color="#0f766e"
+                color={theme.muted}
               />
             </TouchableOpacity>
           </View>
@@ -274,7 +330,7 @@ export default function HomeTab() {
           >
             <Ionicons
               name="notifications-outline"
-              size={24}
+              size={22}
               color={theme.text}
             />
             {unreadCount > 0 && (
@@ -303,7 +359,7 @@ export default function HomeTab() {
             <TextInput
               style={styles.locationSearchInput}
               placeholder="Search locations"
-              placeholderTextColor="#94a3b8"
+              placeholderTextColor={theme.placeholder}
               value={locationSearch}
               onChangeText={setLocationSearch}
             />
@@ -363,7 +419,7 @@ export default function HomeTab() {
 
         <View style={styles.searchRow}>
           <View style={styles.searchBox}>
-            <Ionicons name="search" size={18} color={theme.secondary} />
+            <Ionicons name="search-outline" size={18} color={theme.secondary} />
             <TextInput
               style={styles.searchInput}
               placeholder="Search listings..."
@@ -377,7 +433,7 @@ export default function HomeTab() {
               onPress={() => router.push("/visual-search" as any)}
               activeOpacity={0.8}
             >
-              <Ionicons name="camera" size={18} color={theme.primary} />
+              <Ionicons name="camera-outline" size={20} color={theme.subtext} />
             </TouchableOpacity>
           </View>
           <TouchableOpacity
@@ -388,7 +444,7 @@ export default function HomeTab() {
             <Ionicons
               name="swap-vertical-outline"
               size={18}
-              color={isSortActive ? "#fff" : theme.text}
+              color={isSortActive ? theme.primaryText : theme.text}
             />
             {isSortActive && (
               <Text style={styles.sortButtonText} numberOfLines={1}>
@@ -418,11 +474,6 @@ export default function HomeTab() {
               onPress={() => setSelectedCategory(cat.id)}
               activeOpacity={0.8}
             >
-              <Ionicons
-                name={cat.icon as any}
-                size={15}
-                color={selectedCategory === cat.id ? "#fff" : "#475569"}
-              />
               <Text
                 style={[
                   styles.categoryLabel,
@@ -438,72 +489,71 @@ export default function HomeTab() {
 
       {/* Listings */}
       {loading ? (
-        <View style={styles.loadingContainer}>
-          <ActivityIndicator size="large" color="#0f766e" />
-        </View>
+        <ListingSkeletonGrid theme={theme} isDark={isDarkMode} />
       ) : (
         <FlatList
           data={filtered}
-          keyExtractor={(item) => item.id}
+          keyExtractor={keyExtractor}
           numColumns={2}
           columnWrapperStyle={styles.row}
           contentContainerStyle={styles.listContent}
           showsVerticalScrollIndicator={false}
-          scrollEventThrottle={16}
+          initialNumToRender={8}
+          maxToRenderPerBatch={8}
+          windowSize={7}
+          removeClippedSubviews
+          onEndReached={handleEndReached}
+          onEndReachedThreshold={0.6}
           refreshControl={
             <RefreshControl
               refreshing={refreshing}
-              onRefresh={() => setRefreshing(true)}
-              tintColor="#0f766e"
+              onRefresh={handleRefresh}
+              tintColor={theme.primary}
+              colors={[theme.primary]}
             />
           }
           ListEmptyComponent={
             <View style={styles.empty}>
               <Ionicons
-                name="search-outline"
-                size={42}
+                name={loadError ? "cloud-offline-outline" : "search-outline"}
+                size={44}
                 color={theme.secondary}
               />
-              <Text style={styles.emptyText}>No listings found</Text>
+              <Text style={styles.emptyTitle}>
+                {loadError ? "Couldn't load listings" : "No listings found"}
+              </Text>
+              <Text style={styles.emptyText}>
+                {loadError
+                  ? "Check your connection and try again."
+                  : "Try a different search, category or location."}
+              </Text>
+              <TouchableOpacity
+                style={styles.emptyButton}
+                activeOpacity={0.85}
+                onPress={loadError ? handleRefresh : clearFilters}
+                accessibilityRole="button"
+              >
+                <Text style={styles.emptyButtonText}>
+                  {loadError ? "Retry" : "Clear filters"}
+                </Text>
+              </TouchableOpacity>
             </View>
           }
+          ListFooterComponent={
+            loadingMore ? (
+              <ActivityIndicator
+                style={styles.footerSpinner}
+                color={theme.primary}
+              />
+            ) : null
+          }
           renderItem={({ item }) => (
-            <TouchableOpacity
-              style={styles.card}
-              activeOpacity={0.85}
-              onPress={() => router.navigate(`/listing/${item.id}` as any)}
-            >
-              <View style={styles.cardImage}>
-                {item.imageURL ? (
-                  <Image
-                    source={{ uri: item.imageURL }}
-                    style={styles.cardImg}
-                  />
-                ) : (
-                  <Ionicons name="image-outline" size={36} color="#cbd5e1" />
-                )}
-              </View>
-              <View style={styles.cardBody}>
-                <Text style={styles.cardTitle} numberOfLines={2}>
-                  {item.title}
-                </Text>
-                <Text style={styles.cardPrice}>
-                  ₱{item.price ? Number(item.price).toLocaleString() : "N/A"}
-                </Text>
-                <View style={styles.cardMeta}>
-                  <Ionicons
-                    name="location-outline"
-                    size={11}
-                    color={theme.secondary}
-                  />
-                  <Text style={styles.cardMetaText}>{item.location}</Text>
-                  <Text style={styles.cardDot}>·</Text>
-                  <Text style={styles.cardMetaText}>
-                    {getTimeAgo(item.createdAt)}
-                  </Text>
-                </View>
-              </View>
-            </TouchableOpacity>
+            <ListingCard
+              item={item}
+              theme={theme}
+              isDark={isDarkMode}
+              onPress={openListing}
+            />
           )}
         />
       )}
@@ -546,7 +596,7 @@ export default function HomeTab() {
                       <Ionicons
                         name={option.icon as any}
                         size={18}
-                        color={isSelected ? "#fff" : theme.subtext}
+                        color={isSelected ? theme.primary : theme.subtext}
                       />
                     </View>
                     <Text
@@ -559,9 +609,9 @@ export default function HomeTab() {
                     </Text>
                     {isSelected && (
                       <Ionicons
-                        name="checkmark-circle"
+                        name="checkmark-circle-outline"
                         size={20}
-                        color="#0f766e"
+                        color={theme.primary}
                       />
                     )}
                   </TouchableOpacity>
@@ -576,328 +626,195 @@ export default function HomeTab() {
   );
 }
 
-const getStyles = (theme: any) => {
-  const isDark = theme.background === "#061224";
-  const glassBg = isDark ? "rgba(11,29,54,0.88)" : "rgba(255,255,255,0.82)";
-  const glassBorder = isDark
-    ? "rgba(91,183,255,0.18)"
-    : "rgba(203,213,225,0.92)";
-  const glassShadow = isDark ? "rgba(0,0,0,0.35)" : "rgba(7,26,51,0.10)";
-
-  return StyleSheet.create({
+const getStyles = (theme: ThemeColors) =>
+  StyleSheet.create({
     container: { flex: 1, backgroundColor: "transparent" },
-    topPanel: {
-      paddingHorizontal: 10,
-      paddingTop: 44,
-      marginBottom: 6,
-    },
+    topPanel: { paddingHorizontal: 16, paddingTop: 52, paddingBottom: 4 },
     header: {
       flexDirection: "row",
       justifyContent: "space-between",
-      alignItems: "flex-start",
-      paddingHorizontal: 0,
-      paddingTop: 0,
-      paddingBottom: 4,
-      marginBottom: 4,
-    },
-    headerLeft: {
-      flexDirection: "row",
       alignItems: "center",
-      gap: 10,
-      flex: 1,
+      marginBottom: 12,
     },
+    headerLeft: { flexDirection: "row", alignItems: "center", flex: 1 },
     locationButton: {
-      alignSelf: "flex-start",
       flexDirection: "row",
       alignItems: "center",
       gap: 6,
-      backgroundColor: isDark
-        ? "rgba(255,255,255,0.05)"
-        : "rgba(255,255,255,0.58)",
-      borderRadius: 24,
-      paddingHorizontal: 14,
-      paddingVertical: 10,
-      borderWidth: 1,
-      borderColor: glassBorder,
-      shadowColor: glassShadow,
-      shadowOffset: { width: 0, height: 8 },
-      shadowOpacity: 0.08,
-      shadowRadius: 16,
-      elevation: 2,
+      paddingVertical: 6,
     },
-    location: { fontSize: 15, color: theme.primary, fontWeight: "700" },
+    location: { fontSize: 16, color: theme.text, fontWeight: "600" },
     locationMenu: {
       position: "absolute",
-      top: 54,
-      left: 0,
-      width: 260,
-      borderRadius: 22,
-      backgroundColor: glassBg,
-      borderWidth: 1,
-      borderColor: glassBorder,
+      top: 44,
+      left: 16,
+      width: 264,
+      borderRadius: radius.md,
+      backgroundColor: theme.surface,
+      borderWidth: StyleSheet.hairlineWidth,
+      borderColor: theme.border,
       overflow: "hidden",
       zIndex: 1000,
     },
-    locationAction: {
-      paddingHorizontal: 16,
-      paddingVertical: 16,
-      backgroundColor: isDark
-        ? "rgba(255,255,255,0.06)"
-        : "rgba(255,255,255,0.44)",
-    },
-    locationActionText: {
-      fontSize: 14,
-      color: theme.primary,
-      fontWeight: "700",
-    },
+    locationAction: { paddingHorizontal: 16, paddingVertical: 14 },
+    locationActionText: { fontSize: 14, color: theme.primary, fontWeight: "600" },
     locationSearchInput: {
-      backgroundColor: isDark
-        ? "rgba(255,255,255,0.05)"
-        : "rgba(255,255,255,0.46)",
-      paddingHorizontal: 14,
+      paddingHorizontal: 16,
       paddingVertical: 12,
       color: theme.text,
       fontSize: 14,
-      borderBottomWidth: 1,
-      borderBottomColor: isDark
-        ? "rgba(255,255,255,0.08)"
-        : "rgba(7,26,51,0.08)",
+      backgroundColor: theme.card,
     },
     locationError: {
       color: theme.danger,
-      paddingHorizontal: 14,
+      paddingHorizontal: 16,
       paddingVertical: 10,
       fontSize: 13,
     },
     locationList: { maxHeight: 180 },
-    locationOption: { paddingVertical: 10, paddingHorizontal: 14 },
-    locationOptionActive: { backgroundColor: theme.primary },
+    locationOption: { paddingVertical: 12, paddingHorizontal: 16 },
+    locationOptionActive: { backgroundColor: theme.card },
     locationOptionText: { fontSize: 14, color: theme.text },
-    locationOptionTextActive: { color: theme.primaryText },
+    locationOptionTextActive: { color: theme.primary, fontWeight: "600" },
     notifButton: {
-      width: 46,
-      height: 46,
-      borderRadius: 18,
-      backgroundColor: isDark
-        ? "rgba(255,255,255,0.05)"
-        : "rgba(255,255,255,0.58)",
+      width: 40,
+      height: 40,
       alignItems: "center",
       justifyContent: "center",
-      borderWidth: 1,
-      borderColor: glassBorder,
-      shadowColor: glassShadow,
-      shadowOffset: { width: 0, height: 8 },
-      shadowOpacity: 0.08,
-      shadowRadius: 14,
-      elevation: 2,
     },
     badge: {
       position: "absolute",
-      top: -4,
-      right: -4,
-      minWidth: 18,
-      height: 18,
-      borderRadius: 9,
-      backgroundColor: "#ef4444",
+      top: 2,
+      right: 0,
+      minWidth: 16,
+      height: 16,
+      borderRadius: 8,
+      backgroundColor: theme.primary,
       alignItems: "center",
       justifyContent: "center",
       paddingHorizontal: 4,
-      borderWidth: 1.5,
-      borderColor: theme.background,
     },
-    badgeText: { fontSize: 10, fontWeight: "800", color: "#fff" },
+    badgeText: { fontSize: 10, fontWeight: "600", color: theme.primaryText },
     searchRow: {
-      marginBottom: 6,
       flexDirection: "row",
-      gap: 6,
+      gap: 8,
       alignItems: "center",
+      marginBottom: 12,
     },
     searchBox: {
       flex: 1,
       flexDirection: "row",
       alignItems: "center",
-      backgroundColor: isDark
-        ? "rgba(255,255,255,0.04)"
-        : "rgba(255,255,255,0.55)",
-      borderRadius: 24,
-      borderWidth: 1,
-      borderColor: glassBorder,
+      backgroundColor: theme.card,
+      borderRadius: radius.md,
       paddingHorizontal: 12,
-      height: 48,
-      gap: 10,
-      shadowColor: glassShadow,
-      shadowOffset: { width: 0, height: 10 },
-      shadowOpacity: 0.08,
-      shadowRadius: 16,
-      elevation: 2,
-    },
-    searchInput: { flex: 1, fontSize: 15, color: theme.text },
-    visualButton: {
-      width: 34,
-      height: 34,
-      borderRadius: 17,
-      alignItems: "center",
-      justifyContent: "center",
-      backgroundColor: isDark
-        ? "rgba(255,255,255,0.04)"
-        : "rgba(255,255,255,0.50)",
-      borderWidth: 1,
-      borderColor: glassBorder,
-    },
-
-    sortButton: {
-      height: 48,
-      borderRadius: 24,
-      borderWidth: 1,
-      borderColor: glassBorder,
-      backgroundColor: glassBg,
-      alignItems: "center",
-      justifyContent: "center",
-      flexDirection: "row",
-      gap: 6,
-      paddingHorizontal: 14,
-    },
-    sortButtonActive: {
-      backgroundColor: theme.primary,
-      borderColor: theme.primary,
-    },
-    sortButtonText: {
-      fontSize: 12,
-      fontWeight: "700",
-      color: "#fff",
-      maxWidth: 60,
-    },
-    categoryScroll: {
-      flexGrow: 0,
-      flexShrink: 0,
-    },
-    categoryContent: {
-      paddingHorizontal: 0,
-      paddingVertical: 4,
-      alignItems: "center",
-      gap: 6,
-    },
-    categoryChip: {
-      flexDirection: "row",
-      alignItems: "center",
+      height: 44,
       gap: 8,
-      paddingHorizontal: 16,
-      paddingVertical: 10,
-      borderRadius: 999,
-      backgroundColor: glassBg,
-      borderWidth: 1,
-      borderColor: glassBorder,
     },
-    categoryChipActive: {
-      backgroundColor: theme.primary,
-      borderColor: theme.primary,
+    searchInput: { flex: 1, fontSize: 15, color: theme.text, padding: 0 },
+    visualButton: {
+      width: 32,
+      height: 32,
+      alignItems: "center",
+      justifyContent: "center",
     },
-    categoryLabel: { fontSize: 13, fontWeight: "700", color: theme.subtext },
-    categoryLabelActive: { color: theme.primaryText },
-    listContent: { paddingHorizontal: 10, paddingBottom: 24 },
-    row: { justifyContent: "space-between", marginBottom: 10 },
-    card: {
-      width: "49%",
-      backgroundColor: theme.surface,
-      borderRadius: 6,
-      borderWidth: 1,
-      borderColor: theme.border,
-      shadowColor: glassShadow,
-      shadowOffset: { width: 0, height: 8 },
-      shadowOpacity: 0.06,
-      shadowRadius: 14,
-      elevation: 1,
-      overflow: "hidden",
-    },
-    cardImage: {
-      height: 130,
+    sortButton: {
+      height: 44,
+      minWidth: 44,
+      borderRadius: radius.md,
       backgroundColor: theme.card,
       alignItems: "center",
       justifyContent: "center",
+      flexDirection: "row",
+      gap: 6,
+      paddingHorizontal: 12,
     },
-    cardImg: { width: "100%", height: "100%", resizeMode: "cover" },
-    cardBody: { padding: 12, gap: 4 },
-    cardTitle: {
-      fontSize: 13,
-      fontWeight: "800",
-      color: theme.text,
-      lineHeight: 18,
+    sortButtonActive: { backgroundColor: theme.primary },
+    sortButtonText: {
+      fontSize: 12,
+      fontWeight: "600",
+      color: theme.primaryText,
+      maxWidth: 60,
     },
-    cardPrice: { fontSize: 15, fontWeight: "800", color: theme.primary },
-    cardMeta: { flexDirection: "row", alignItems: "center", gap: 4 },
-    cardMetaText: { fontSize: 11, color: theme.secondary },
-    cardDot: { fontSize: 11, color: theme.secondary },
-    loadingContainer: {
-      flex: 1,
-      alignItems: "center",
+    categoryScroll: { flexGrow: 0, flexShrink: 0 },
+    categoryContent: { paddingVertical: 2, alignItems: "center", gap: 8 },
+    categoryChip: {
+      height: 34,
+      paddingHorizontal: 14,
+      borderRadius: 17,
       justifyContent: "center",
+      borderWidth: StyleSheet.hairlineWidth,
+      borderColor: theme.border,
     },
+    categoryChipActive: { backgroundColor: theme.text, borderColor: theme.text },
+    categoryLabel: { fontSize: 13, fontWeight: "400", color: theme.subtext },
+    categoryLabelActive: { color: theme.background, fontWeight: "600" },
+    listContent: { paddingHorizontal: 16, paddingTop: 8, paddingBottom: 24 },
+    row: { justifyContent: "space-between", marginBottom: 12 },
+    footerSpinner: { paddingVertical: 20 },
     empty: {
       alignItems: "center",
       justifyContent: "center",
-      paddingTop: 60,
-      gap: 10,
+      paddingTop: 72,
+      paddingHorizontal: 32,
+      gap: 8,
     },
-    emptyText: { fontSize: 14, color: theme.secondary, fontWeight: "600" },
+    emptyTitle: { fontSize: 17, color: theme.text, fontWeight: "600" },
+    emptyText: {
+      fontSize: 14,
+      color: theme.secondary,
+      textAlign: "center",
+      lineHeight: 20,
+    },
+    emptyButton: {
+      marginTop: 12,
+      height: 44,
+      paddingHorizontal: 24,
+      borderRadius: radius.md,
+      borderWidth: StyleSheet.hairlineWidth,
+      borderColor: theme.border,
+      alignItems: "center",
+      justifyContent: "center",
+    },
+    emptyButtonText: { color: theme.text, fontSize: 14, fontWeight: "600" },
     modalOverlay: {
       flex: 1,
-      backgroundColor: "rgba(0,0,0,0.5)",
+      backgroundColor: "rgba(0,0,0,0.4)",
       justifyContent: "flex-end",
     },
     bottomSheet: {
       backgroundColor: theme.surface,
-      borderTopLeftRadius: 24,
-      borderTopRightRadius: 24,
+      borderTopLeftRadius: 20,
+      borderTopRightRadius: 20,
       paddingHorizontal: 20,
-      paddingBottom: 40,
+      paddingBottom: 32,
       paddingTop: 12,
-      shadowColor: "#000",
-      shadowOffset: { width: 0, height: -4 },
-      shadowOpacity: 0.12,
-      shadowRadius: 16,
-      elevation: 16,
     },
     sheetHandle: {
-      width: 40,
+      width: 36,
       height: 4,
       borderRadius: 2,
       backgroundColor: theme.border,
       alignSelf: "center",
-      marginBottom: 20,
+      marginBottom: 16,
     },
     sheetTitle: {
-      fontSize: 18,
-      fontWeight: "800",
+      fontSize: 17,
+      fontWeight: "600",
       color: theme.text,
-      marginBottom: 16,
+      marginBottom: 8,
     },
     sortOption: {
       flexDirection: "row",
       alignItems: "center",
       gap: 14,
       paddingVertical: 14,
-      paddingHorizontal: 12,
-      borderRadius: 20,
-      marginBottom: 6,
+      borderBottomWidth: StyleSheet.hairlineWidth,
+      borderBottomColor: theme.border,
     },
-    sortOptionActive: {
-      backgroundColor: isDark ? "rgba(91,183,255,0.14)" : "#f0fdf9",
-    },
-    sortOptionIcon: {
-      width: 38,
-      height: 38,
-      borderRadius: 20,
-      backgroundColor: isDark ? "rgba(255,255,255,0.06)" : theme.card,
-      alignItems: "center",
-      justifyContent: "center",
-    },
-    sortOptionIconActive: { backgroundColor: theme.primary },
-    sortOptionLabel: {
-      flex: 1,
-      fontSize: 15,
-      fontWeight: "600",
-      color: theme.text,
-    },
-    sortOptionLabelActive: { color: theme.primary, fontWeight: "700" },
+    sortOptionActive: {},
+    sortOptionIcon: { width: 24, alignItems: "center", justifyContent: "center" },
+    sortOptionIconActive: {},
+    sortOptionLabel: { flex: 1, fontSize: 15, color: theme.text },
+    sortOptionLabelActive: { color: theme.primary, fontWeight: "600" },
   });
-};

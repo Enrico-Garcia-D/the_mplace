@@ -1,4 +1,4 @@
-import React, { useEffect, useRef, useState } from "react";
+import React, { useEffect, useState } from "react";
 import {
   AccessibilityInfo,
   Animated,
@@ -19,8 +19,8 @@ export default function ScreenTransition({
   delay = 0,
   distance = 10,
 }: ScreenTransitionProps) {
-  const opacity = useRef(new Animated.Value(0)).current;
-  const translateY = useRef(new Animated.Value(distance)).current;
+  const [opacity] = useState(() => new Animated.Value(0));
+  const [translateY] = useState(() => new Animated.Value(distance));
   const [reduceMotion, setReduceMotion] = useState(false);
 
   useEffect(() => {
