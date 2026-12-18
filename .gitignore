@@ -48,3 +48,6 @@ ios/GoogleService-Info.plist
 .env
 .env.local
 
+
+# mobile skill (local)
+.claude/skills/mobile/
