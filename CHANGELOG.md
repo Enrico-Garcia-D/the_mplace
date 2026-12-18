@@ -4,6 +4,8 @@ All notable changes to this project are documented here.
 
 ## Unreleased
 
+## 1.1.0 - 2026-12-18
+
 ### Changed
 - Minimalist redesign started: neutral light and true-black dark palettes with one teal accent, flat surfaces, hairline borders, and shared radius tokens in `theme.ts`. The home feed and listing cards are done; other screens still use the old glass look.
 - Inter (Regular and SemiBold) replaces the system font through `components/AppText.tsx`, which maps every `fontWeight` to the right Inter file.
