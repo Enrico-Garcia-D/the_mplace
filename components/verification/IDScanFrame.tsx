@@ -6,7 +6,7 @@
  * Extracted verbatim from IDUploadScreen — no logic changes.
  */
 
-import React, { useEffect, useRef } from "react";
+import React, { useEffect, useState } from "react";
 import { View, StyleSheet, Animated, Easing } from "react-native";
 import Svg, { Rect } from "react-native-svg";
 
@@ -37,11 +37,7 @@ export function IDScanFrame({
   trackColor = "#E5E7EB",
   play = false,
 }: IDScanFrameProps) {
-  const progress = useRef<Animated.Value>(new Animated.Value(0)).current;
-
-
-
-
+  const [progress] = useState(() => new Animated.Value(0));
 
   useEffect(() => {
     if (!play) {

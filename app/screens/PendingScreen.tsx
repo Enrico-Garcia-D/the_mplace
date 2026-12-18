@@ -1,11 +1,12 @@
 import React, { useMemo, useState } from 'react';
-import { View, Text, StyleSheet, TouchableOpacity } from 'react-native';
-import { Ionicons } from '@expo/vector-icons';
+import { View, StyleSheet, TouchableOpacity } from "react-native";
+import { Text } from "@/components/AppText";
+import Ionicons from "@expo/vector-icons/Ionicons";
 import { useRouter } from 'expo-router'; // Added
 import { signOut } from '../../services/auth';
-import { useTheme } from '../theme';
-import { SignOutConfirmation } from '../components/SignOutConfirmation';
-import ScreenTransition from '../components/ScreenTransition';
+import { useTheme } from '@/theme';
+import { SignOutConfirmation } from '@/components/SignOutConfirmation';
+import ScreenTransition from '@/components/ScreenTransition';
 
 export default function PendingScreen() {
   const theme = useTheme();
@@ -32,7 +33,7 @@ export default function PendingScreen() {
   return (
     <ScreenTransition style={styles.container}>
       <View style={styles.iconWrap}>
-        <Ionicons name="hourglass" size={42} color={theme.primary} />
+        <Ionicons name="hourglass-outline" size={42} color={theme.primary} />
       </View>
       
       <Text style={styles.title}>Verification pending</Text>
@@ -43,11 +44,11 @@ export default function PendingScreen() {
 
       <View style={styles.statusPanel}>
         <View style={styles.statusRow}>
-          <Ionicons name="checkmark-circle" size={18} color={theme.primary} />
+          <Ionicons name="checkmark-circle-outline" size={18} color={theme.primary} />
           <Text style={styles.statusText}>ID submitted securely</Text>
         </View>
         <View style={styles.statusRow}>
-          <Ionicons name="time" size={18} color={theme.primary} />
+          <Ionicons name="time-outline" size={18} color={theme.primary} />
           <Text style={styles.statusText}>Manual review in progress</Text>
         </View>
       </View>
@@ -60,7 +61,7 @@ export default function PendingScreen() {
           activeOpacity={0.82}
         >
           <Text style={styles.continueText}>Continue to The MarketPlace</Text>
-          <Ionicons name="arrow-forward" size={18} color="#fff" />
+          <Ionicons name="arrow-forward-outline" size={18} color="#fff" />
         </TouchableOpacity>
 
         {/* Secondary Action */}

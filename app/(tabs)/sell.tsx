@@ -1,18 +1,7 @@
 import React, { useEffect, useMemo, useState, useCallback } from "react";
-import {
-  View,
-  Text,
-  StyleSheet,
-  ScrollView,
-  TextInput,
-  TouchableOpacity,
-  Image,
-  Alert,
-  ActivityIndicator,
-  Modal,
-  Animated,
-} from "react-native";
-import { Ionicons } from "@expo/vector-icons";
+import { View, StyleSheet, ScrollView, TouchableOpacity, Image, Alert, ActivityIndicator, Modal, Animated } from "react-native";
+import { Text, TextInput } from "@/components/AppText";
+import Ionicons from "@expo/vector-icons/Ionicons";
 import * as ImagePicker from "expo-image-picker";
 import * as Location from "expo-location";
 import AsyncStorage from "@react-native-async-storage/async-storage";
@@ -20,8 +9,8 @@ import { useLocalSearchParams, useRouter } from "expo-router";
 import { auth, db } from "../../services/firebase";
 import { collection, addDoc, doc, getDoc, updateDoc } from "firebase/firestore";
 import { compressAndConvertToBase64 } from "../../services/storage";
-import { useThemeMode } from "../theme";
-import ScreenTransition from "../components/ScreenTransition";
+import { useThemeMode } from "@/theme";
+import ScreenTransition from "@/components/ScreenTransition";
 
 const DRAFT_KEY = "sell_draft";
 
@@ -60,7 +49,7 @@ const EMPTY_FORM: FormState = {
 // ── Verification Overlay ──────────────────────────────────────────────────────
 function VerificationOverlay({ status, theme, router }: { status: string, theme: any, router: any }) {
   const isPending = status === 'pending';
-  const isDark = theme.background === '#061224';
+  const isDark = theme.isDark;
   const overlayBg = isDark ? 'rgba(2,6,23,0.88)' : 'rgba(255,255,255,0.85)';
   const glassBg = isDark ? "rgba(11,29,54,0.92)" : "rgba(255,255,255,0.82)";
   
@@ -95,7 +84,7 @@ function VerificationOverlay({ status, theme, router }: { status: string, theme:
           justifyContent: 'center',
           marginBottom: 16 
         }}>
-          <Ionicons name={isPending ? "hourglass" : "alert-circle-outline"} size={32} color={theme.primary} />
+          <Ionicons name={isPending ? "hourglass-outline" : "alert-circle-outline"} size={32} color={theme.primary} />
         </View>
         
         <Text style={{ fontSize: 20, fontWeight: '800', color: theme.text, textAlign: 'center', marginBottom: 8 }}>
@@ -152,7 +141,7 @@ function SuccessScreen({ onDone, theme }: { onDone: () => void, theme: any }) {
   return (
     <View style={successStyles.container}>
       <Animated.View style={[successStyles.iconWrap, { transform: [{ scale: scaleAnim }] }]}>
-        <Ionicons name="checkmark-circle" size={80} color={theme.primary} />
+        <Ionicons name="checkmark-circle-outline" size={80} color={theme.primary} />
       </Animated.View>
       <Animated.View style={{ opacity: fadeAnim, alignItems: "center", gap: 8 }}>
         <Text style={successStyles.title}>Listed!</Text>
@@ -200,7 +189,7 @@ function PreviewModal({
               onPress={onClose}
               style={{ position: "absolute", top: 48, left: 16, width: 40, height: 40, borderRadius: 20, backgroundColor: theme.surface, alignItems: "center", justifyContent: "center", elevation: 3 }}
             >
-              <Ionicons name="arrow-back" size={22} color={theme.text} />
+              <Ionicons name="arrow-back-outline" size={22} color={theme.text} />
             </TouchableOpacity>
             <View style={{ position: "absolute", top: 48, right: 16, backgroundColor: "rgba(0,0,0,0.5)", borderRadius: 8, paddingHorizontal: 10, paddingVertical: 4 }}>
               <Text style={{ color: theme.primaryText, fontSize: 12, fontWeight: "700" }}>PREVIEW</Text>
@@ -256,14 +245,14 @@ function PreviewModal({
             {/* Seller */}
             <View style={{ flexDirection: "row", alignItems: "center", gap: 12, backgroundColor: theme.surface, borderRadius: 14, padding: 14, borderWidth: 1, borderColor: theme.border }}>
               <View style={{ width: 44, height: 44, borderRadius: 22, backgroundColor: theme.primarySoft, alignItems: "center", justifyContent: "center" }}>
-                <Ionicons name="person" size={20} color={theme.primary} />
+                <Ionicons name="person-outline" size={20} color={theme.primary} />
               </View>
               <View style={{ flex: 1 }}>
                 <Text style={{ fontSize: 11, color: theme.subtext, fontWeight: "600" }}>Seller</Text>
                 <Text style={{ fontSize: 15, fontWeight: "700", color: theme.text }}>{auth.currentUser?.displayName ?? "You"}</Text>
               </View>
               <View style={{ flexDirection: "row", alignItems: "center", gap: 4 }}>
-                <Ionicons name="shield-checkmark" size={14} color={theme.primary} />
+                <Ionicons name="shield-checkmark-outline" size={14} color={theme.primary} />
                 <Text style={{ fontSize: 12, color: theme.primary, fontWeight: "700" }}>Verified</Text>
               </View>
             </View>
@@ -282,7 +271,7 @@ function PreviewModal({
               <ActivityIndicator color={theme.primaryText} />
             ) : (
               <>
-                <Ionicons name="cloud-upload" size={20} color={theme.primaryText} />
+                <Ionicons name="cloud-upload-outline" size={20} color={theme.primaryText} />
                 <Text style={{ color: theme.primaryText, fontSize: 16, fontWeight: "800" }}>Confirm & Post</Text>
               </>
             )}
@@ -524,7 +513,7 @@ export default function SellTab() {
               <Image source={{ uri: form.image }} style={styles.photoPreview} />
               <View style={styles.photoActions}>
                 <TouchableOpacity style={styles.photoActionBtn} onPress={pickImage} activeOpacity={0.8}>
-                  <Ionicons name="swap-horizontal" size={16} color="#fff" />
+                  <Ionicons name="swap-horizontal-outline" size={16} color="#fff" />
                   <Text style={styles.photoActionText}>Replace</Text>
                 </TouchableOpacity>
                 <TouchableOpacity style={[styles.photoActionBtn, styles.photoRemoveBtn]} onPress={() => update("image", null)} activeOpacity={0.8}>
@@ -535,7 +524,7 @@ export default function SellTab() {
           ) : (
             <TouchableOpacity style={styles.photoPlaceholder} onPress={pickImage} activeOpacity={0.8}>
               <View style={styles.photoIconWrap}>
-                <Ionicons name="camera" size={28} color={theme.primary} />
+                <Ionicons name="camera-outline" size={28} color={theme.primary} />
               </View>
               <Text style={styles.photoPlaceholderText}>Add a photo</Text>
               <Text style={styles.photoPlaceholderSub}>Tap to upload from gallery</Text>
@@ -639,7 +628,7 @@ export default function SellTab() {
               activeOpacity={0.8}
             >
               <Text style={styles.locationSelectorText}>{form.location || "Select location"}</Text>
-              <Ionicons name={locationOpen ? "chevron-up" : "chevron-down"} size={18} color={theme.primary} />
+              <Ionicons name={locationOpen ? "chevron-up-outline" : "chevron-down-outline"} size={18} color={theme.primary} />
             </TouchableOpacity>
             {locationOpen && (
               <View style={styles.locationDropdown}>
@@ -694,7 +683,7 @@ export default function SellTab() {
           <View style={styles.actionRow}>
             {!editing && (
               <TouchableOpacity style={styles.draftButton} onPress={saveDraft} activeOpacity={0.8}>
-                <Ionicons name={draftSaved ? "checkmark" : "save-outline"} size={18} color={theme.primary} />
+                <Ionicons name={draftSaved ? "checkmark-outline" : "save-outline"} size={18} color={theme.primary} />
                 <Text style={styles.draftButtonText}>{draftSaved ? "Saved!" : "Save Draft"}</Text>
               </TouchableOpacity>
             )}
@@ -721,7 +710,7 @@ export default function SellTab() {
 }
 
 function getStyles(theme: any) {
-  const isDark = theme.background === '#061224';
+  const isDark = theme.isDark;
   const glassBg = isDark ? "rgba(11,29,54,0.90)" : "rgba(255,255,255,0.82)";
   const glassBorder = isDark ? "rgba(91,183,255,0.18)" : "rgba(203,213,225,0.92)";
 

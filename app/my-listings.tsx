@@ -1,16 +1,9 @@
 import React, { useEffect, useMemo, useState } from "react";
-import {
-  View,
-  Text,
-  StyleSheet,
-  FlatList,
-  TouchableOpacity,
-  Image,
-  ActivityIndicator,
-  Alert,
-} from "react-native";
+import { View, StyleSheet, FlatList, TouchableOpacity, ActivityIndicator, Alert } from "react-native";
+import { Text } from "@/components/AppText";
+import { Image } from "expo-image";
 import { useRouter } from "expo-router";
-import { Ionicons } from "@expo/vector-icons";
+import Ionicons from "@expo/vector-icons/Ionicons";
 import {
   collection,
   query,
@@ -20,8 +13,8 @@ import {
   doc,
 } from "firebase/firestore";
 import { auth, db } from "../services/firebase";
-import { useTheme } from "./theme";
-import ScreenTransition from "./components/ScreenTransition";
+import { useTheme } from "@/theme";
+import ScreenTransition from "@/components/ScreenTransition";
 
 export default function MyListings() {
   const theme = useTheme();
@@ -75,7 +68,7 @@ export default function MyListings() {
           onPress={() => router.replace('/profile')}
           style={styles.backButton}
         >
-          <Ionicons name="arrow-back" size={22} color="#1f2937" />
+          <Ionicons name="arrow-back-outline" size={22} color="#1f2937" />
         </TouchableOpacity>
         <Text style={styles.headerTitle}>My Listings</Text>
       </View>
@@ -83,7 +76,7 @@ export default function MyListings() {
       {loading ? (
         <ScreenTransition style={styles.loadingContainer}>
           <View style={styles.loadingContainer}>
-            <ActivityIndicator size="large" color="#0f766e" />
+            <ActivityIndicator size="large" color={theme.primary} />
           </View>
         </ScreenTransition>
       ) : (
@@ -94,7 +87,7 @@ export default function MyListings() {
           showsVerticalScrollIndicator={false}
           ListEmptyComponent={
             <View style={styles.empty}>
-              <Ionicons name="list-outline" size={48} color="#cbd5e1" />
+              <Ionicons name="list-outline" size={48} color={theme.placeholder} />
               <Text style={styles.emptyTitle}>No listings yet</Text>
               <Text style={styles.emptyText}>
                 Post something to sell in the Sell tab.
@@ -115,7 +108,7 @@ export default function MyListings() {
                     onError={() => console.warn('Failed to load card image')}
                   />
                 ) : (
-                  <Ionicons name="image-outline" size={32} color="#cbd5e1" />
+                  <Ionicons name="image-outline" size={32} color={theme.placeholder} />
                 )}
               </View>
               <View style={styles.cardBody}>
@@ -132,7 +125,7 @@ export default function MyListings() {
                   style={styles.editButton}
                   onPress={() => router.push(`/sell?id=${item.id}`)}
                 >
-                  <Ionicons name="pencil-outline" size={18} color="#0f766e" />
+                  <Ionicons name="pencil-outline" size={18} color={theme.primary} />
                 </TouchableOpacity>
                 <TouchableOpacity
                   style={styles.deleteButton}
@@ -196,7 +189,7 @@ const getStyles = (theme: any) =>
       alignItems: "center",
       justifyContent: "center",
     },
-    cardImg: { width: 80, height: 80, resizeMode: "cover" },
+    cardImg: { width: 80, height: 80 },
     cardBody: { flex: 1, padding: 12, gap: 3 },
     cardTitle: { fontSize: 14, fontWeight: "700", color: theme.text },
     cardPrice: { fontSize: 15, fontWeight: "800", color: theme.primary },

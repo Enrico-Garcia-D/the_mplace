@@ -1,25 +1,18 @@
 import React, { useEffect, useState, useMemo } from "react";
-import {
-  View,
-  Text,
-  StyleSheet,
-  ScrollView,
-  Image,
-  TouchableOpacity,
-  ActivityIndicator,
-  Alert,
-} from "react-native";
+import { View, StyleSheet, ScrollView, TouchableOpacity, ActivityIndicator, Alert } from "react-native";
+import { Text } from "@/components/AppText";
+import { Image } from "expo-image";
 import { useLocalSearchParams, useRouter } from "expo-router";
-import { Ionicons } from "@expo/vector-icons";
+import Ionicons from "@expo/vector-icons/Ionicons";
 import { doc, getDoc } from "firebase/firestore";
 import { db, auth } from "../../services/firebase";
 import ImageViewing from "react-native-image-viewing";
 
 // Internal Imports
-import { useThemeMode } from "../theme";
-import { VerificationOverlay } from "../components/VerificationOverlay";
-import { SaveButton } from "../components/SaveButton";
-import ScreenTransition from "../components/ScreenTransition";
+import { useThemeMode } from "@/theme";
+import { VerificationOverlay } from "@/components/VerificationOverlay";
+import { SaveButton } from "@/components/SaveButton";
+import ScreenTransition from "@/components/ScreenTransition";
 
 export default function ListingDetail() {
   const { theme } = useThemeMode();
@@ -211,7 +204,7 @@ export default function ListingDetail() {
             style={styles.backButton}
             onPress={() => router.back()}
           >
-            <Ionicons name="arrow-back" size={22} color={theme.text} />
+            <Ionicons name="arrow-back-outline" size={22} color={theme.text} />
           </TouchableOpacity>
 
           {!isOwner && (
@@ -223,7 +216,7 @@ export default function ListingDetail() {
 
           {listing.imageURL && (
             <View style={styles.expandHint}>
-            <Ionicons name="expand" size={16} color={theme.primaryText} />
+            <Ionicons name="expand-outline" size={16} color={theme.primaryText} />
             </View>
           )}
         </View>
@@ -263,7 +256,7 @@ export default function ListingDetail() {
                   style={styles.sellerAvatarImage}
                 />
               ) : (
-                <Ionicons name="person" size={22} color={theme.primary} />
+                <Ionicons name="person-outline" size={22} color={theme.primary} />
               )}
             </View>
             <View style={styles.sellerInfo}>
@@ -273,7 +266,7 @@ export default function ListingDetail() {
               </Text>
             </View>
             <View style={styles.verifiedBadge}>
-              <Ionicons name="shield-checkmark" size={14} color={theme.primary} />
+              <Ionicons name="shield-checkmark-outline" size={14} color={theme.primary} />
               <Text style={styles.verifiedText}>Verified</Text>
             </View>
           </View>
@@ -308,7 +301,7 @@ export default function ListingDetail() {
             style={styles.messageButton}
             onPress={handleEditListing}
           >
-            <Ionicons name="pencil" size={20} color={theme.primaryText} />
+            <Ionicons name="pencil-outline" size={20} color={theme.primaryText} />
             <Text style={styles.messageButtonText}>Edit Listing</Text>
           </TouchableOpacity>
         ) : (
@@ -316,7 +309,7 @@ export default function ListingDetail() {
             style={styles.messageButton}
             onPress={handleMessageSeller}
           >
-            <Ionicons name="chatbubble-ellipses" size={20} color={theme.primaryText} />
+            <Ionicons name="chatbubble-ellipses-outline" size={20} color={theme.primaryText} />
             <Text style={styles.messageButtonText}>Message Seller</Text>
           </TouchableOpacity>
         )}
@@ -331,7 +324,7 @@ const getStyles = (theme: any) => StyleSheet.create({
   loadingContainer: { flex: 1, alignItems: "center", justifyContent: "center", backgroundColor: "transparent" },
   notFound: { fontSize: 16, color: theme.subtext },
   imageBox: { width: "100%", height: 300, backgroundColor: theme.card },
-  image: { width: "100%", height: "100%", resizeMode: "cover" },
+  image: { width: "100%", height: "100%" },
   imagePlaceholder: { flex: 1, alignItems: "center", justifyContent: "center", backgroundColor: theme.card },
   backButton: {
     position: "absolute",
@@ -340,7 +333,7 @@ const getStyles = (theme: any) => StyleSheet.create({
     width: 40,
     height: 40,
     borderRadius: 20,
-    backgroundColor: theme.background === '#061224' ? "rgba(11,29,54,0.92)" : theme.surface,
+    backgroundColor: theme.isDark ? "rgba(11,29,54,0.92)" : theme.surface,
     alignItems: "center",
     justifyContent: "center",
     borderWidth: 0.5,
@@ -370,7 +363,7 @@ const getStyles = (theme: any) => StyleSheet.create({
   sellerCard: {
     flexDirection: "row",
     alignItems: "center",
-    backgroundColor: theme.background === '#061224' ? "rgba(11,29,54,0.90)" : theme.surface,
+    backgroundColor: theme.isDark ? "rgba(11,29,54,0.90)" : theme.surface,
     borderRadius: 16,
     borderWidth: 1,
     borderColor: theme.border,
@@ -408,7 +401,7 @@ const getStyles = (theme: any) => StyleSheet.create({
     padding: 16,
     borderTopWidth: 1,
     borderTopColor: theme.border,
-    backgroundColor: theme.background === '#061224' ? "rgba(6,18,36,0.98)" : theme.background,
+    backgroundColor: theme.isDark ? "rgba(6,18,36,0.98)" : theme.background,
   },
   messageButton: {
     minHeight: 54,

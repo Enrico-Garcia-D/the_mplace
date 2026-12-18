@@ -1,9 +1,9 @@
 import { useEffect, useState } from 'react';
 import { useRouter } from 'expo-router';
 import { onAuthStateChanged } from 'firebase/auth';
-import { auth } from '../../services/firebase';
-import { getCurrentUserStatus } from '../../services/auth';
-import { registerPushToken } from '../../services/notificationService';
+import { auth } from '@/services/firebase';
+import { getCurrentUserStatus } from '@/services/auth';
+import { registerPushToken } from '@/services/notificationService';
 
 export function useAuthRedirect() {
   const router = useRouter();

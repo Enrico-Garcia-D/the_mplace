@@ -1,6 +1,7 @@
 import React from 'react';
-import { View, Text, StyleSheet, TouchableOpacity } from 'react-native';
-import { Ionicons } from '@expo/vector-icons';
+import { View, StyleSheet, TouchableOpacity } from "react-native";
+import { Text } from "@/components/AppText";
+import Ionicons from "@expo/vector-icons/Ionicons";
 
 interface SignOutConfirmationProps {
   visible: boolean;
@@ -19,7 +20,7 @@ export function SignOutConfirmation({
 }: SignOutConfirmationProps) {
   if (!visible) return null;
 
-  const isDark = theme.background === '#061224';
+  const isDark = theme.isDark;
 
   return (
     <View
@@ -50,7 +51,7 @@ export function SignOutConfirmation({
           disabled={loading}
           style={{ position: 'absolute', top: 15, right: 15 }}
         >
-          <Ionicons name="close" size={24} color={theme.subtext} />
+          <Ionicons name="close-outline" size={24} color={theme.subtext} />
         </TouchableOpacity>
 
         <View

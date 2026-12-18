@@ -1,18 +1,11 @@
 import { useState } from "react";
-import {
-  View,
-  Text,
-  TextInput,
-  TouchableOpacity,
-  Alert,
-  StyleSheet,
-  ScrollView,
-} from "react-native";
+import { View, TouchableOpacity, Alert, StyleSheet, ScrollView } from "react-native";
+import { Text, TextInput } from "@/components/AppText";
 import { useLocalSearchParams, useRouter } from "expo-router";
-import { Ionicons } from "@expo/vector-icons";
-import { submitReview } from "../hooks/useReviews";
+import Ionicons from "@expo/vector-icons/Ionicons";
+import { submitReview } from "@/hooks/useReviews";
 import { auth } from "../../services/firebase";
-import ScreenTransition from "../components/ScreenTransition";
+import ScreenTransition from "@/components/ScreenTransition";
 
 function firstParam(value: string | string[] | undefined) {
   return Array.isArray(value) ? value[0] : value;
@@ -97,7 +90,7 @@ export default function LeaveReviewScreen() {
       <ScrollView style={styles.container} contentContainerStyle={styles.content}>
       {/* Header */}
       <TouchableOpacity style={styles.backButton} onPress={() => router.back()}>
-        <Ionicons name="arrow-back" size={22} color="#1f2937" />
+        <Ionicons name="arrow-back-outline" size={22} color="#1f2937" />
       </TouchableOpacity>
 
       <Text style={styles.title}>Rate your experience</Text>

@@ -1,14 +1,15 @@
 import React, { useMemo } from "react";
-import { View, Text, StyleSheet, TouchableOpacity, ScrollView } from "react-native";
-import { Ionicons } from "@expo/vector-icons";
+import { View, StyleSheet, TouchableOpacity, ScrollView } from "react-native";
+import { Text } from "@/components/AppText";
+import Ionicons from "@expo/vector-icons/Ionicons";
 import { useRouter } from "expo-router";
-import { useThemeMode } from "./theme";
-import ScreenTransition from "./components/ScreenTransition";
+import { useThemeMode } from "@/theme";
+import ScreenTransition from "@/components/ScreenTransition";
 
 const THEME_OPTIONS = [
-  { key: "automatic", label: "Automatic", description: "Match your device theme", icon: "phone-portrait" },
-  { key: "light", label: "Light", description: "Always use the light theme", icon: "sunny" },
-  { key: "dark", label: "Dark", description: "Always use the dark theme", icon: "moon" },
+  { key: "automatic", label: "Automatic", description: "Match your device theme", icon: "phone-portrait-outline" },
+  { key: "light", label: "Light", description: "Always use the light theme", icon: "sunny-outline" },
+  { key: "dark", label: "Dark", description: "Always use the dark theme", icon: "moon-outline" },
 ] as const;
 
 export default function SettingsScreen() {
@@ -22,7 +23,7 @@ export default function SettingsScreen() {
         <ScrollView contentContainerStyle={styles.content} showsVerticalScrollIndicator={false}>
         <View style={styles.header}>
           <TouchableOpacity style={styles.backButton} activeOpacity={0.8} onPress={() => router.back()}>
-            <Ionicons name="chevron-back" size={20} color={theme.text} />
+            <Ionicons name="chevron-back-outline" size={20} color={theme.text} />
           </TouchableOpacity>
           <View style={styles.headerText}>
             <Text style={styles.title}>Settings</Text>
@@ -61,7 +62,7 @@ export default function SettingsScreen() {
                     <Text style={styles.optionDescription}>{option.description}</Text>
                   </View>
                   {selected ? (
-                    <Ionicons name="checkmark-circle" size={18} color={theme.primary} />
+                    <Ionicons name="checkmark-circle-outline" size={18} color={theme.primary} />
                   ) : null}
                 </TouchableOpacity>
               );
@@ -75,7 +76,7 @@ export default function SettingsScreen() {
 }
 
 function getStyles(theme: any) {
-  const isDark = theme.background === "#061224";
+  const isDark = theme.isDark;
   const glassBg = isDark ? "rgba(11,29,54,0.92)" : "rgba(255,255,255,0.86)";
   const glassBorder = isDark ? "rgba(91,183,255,0.18)" : "rgba(203,213,225,0.92)";
 

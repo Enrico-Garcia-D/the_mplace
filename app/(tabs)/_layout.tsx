@@ -1,11 +1,13 @@
-import { Ionicons } from "@expo/vector-icons";
+import Ionicons from "@expo/vector-icons/Ionicons";
 import { Tabs } from "expo-router";
-import { useUnreadMessages } from "../hooks/useUnreadMessages";
-import { useTheme } from "../theme";
+import { useSafeAreaInsets } from "react-native-safe-area-context";
+import { useUnreadMessages } from "@/hooks/useUnreadMessages";
+import { fonts, useTheme } from "@/theme";
 
 export default function TabLayout() {
   const theme = useTheme();
   const unreadMessages = useUnreadMessages();
+  const insets = useSafeAreaInsets();
 
   return (
     <Tabs
@@ -19,14 +21,15 @@ export default function TabLayout() {
         tabBarStyle: {
           backgroundColor: theme.tabBarBackground,
           borderTopColor: theme.tabBarBorder,
-          height: 60,
-          paddingBottom: 8,
+          height: 56 + insets.bottom,
+          paddingTop: 6,
+          paddingBottom: Math.max(insets.bottom, 8),
           elevation: 0,
           shadowOpacity: 0,
         },
         tabBarLabelStyle: {
           fontSize: 11,
-          fontWeight: "700",
+          fontFamily: fonts.regular,
         },
       }}
     >
@@ -35,7 +38,7 @@ export default function TabLayout() {
         options={{
           title: "Home",
           tabBarIcon: ({ color, size }) => (
-            <Ionicons name="home" size={size} color={color} />
+            <Ionicons name="home-outline" size={size} color={color} />
           ),
         }}
       />
@@ -44,7 +47,7 @@ export default function TabLayout() {
         options={{
           title: "Sell",
           tabBarIcon: ({ color, size }) => (
-            <Ionicons name="add-circle" size={size} color={color} />
+            <Ionicons name="add-circle-outline" size={size} color={color} />
           ),
         }}
       />
@@ -59,7 +62,7 @@ export default function TabLayout() {
                 : unreadMessages
               : undefined,
           tabBarIcon: ({ color, size }) => (
-            <Ionicons name="chatbubbles" size={size} color={color} />
+            <Ionicons name="chatbubbles-outline" size={size} color={color} />
           ),
         }}
       />
@@ -68,7 +71,7 @@ export default function TabLayout() {
         options={{
           title: "Profile",
           tabBarIcon: ({ color, size }) => (
-            <Ionicons name="person" size={size} color={color} />
+            <Ionicons name="person-outline" size={size} color={color} />
           ),
         }}
       />

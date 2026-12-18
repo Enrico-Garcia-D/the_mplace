@@ -1,12 +1,13 @@
 import React, { useEffect, useMemo, useState } from 'react';
-import { View, Text, StyleSheet, TouchableOpacity, ActivityIndicator } from 'react-native';
-import { Ionicons } from '@expo/vector-icons';
+import { View, StyleSheet, TouchableOpacity, ActivityIndicator } from "react-native";
+import { Text } from "@/components/AppText";
+import Ionicons from "@expo/vector-icons/Ionicons";
 import { useRouter } from 'expo-router';
 import { getCurrentUserStatus, signOut } from '../../services/auth';
-import { useAuthUid } from '../hooks/useAuthUid';
-import { useTheme } from '../theme';
-import { SignOutConfirmation } from '../components/SignOutConfirmation';
-import ScreenTransition from '../components/ScreenTransition';
+import { useAuthUid } from '@/hooks/useAuthUid';
+import { useTheme } from '@/theme';
+import { SignOutConfirmation } from '@/components/SignOutConfirmation';
+import ScreenTransition from '@/components/ScreenTransition';
 import type { UserStatus } from '../../types';
 
 export default function HomeScreen() {
@@ -50,7 +51,7 @@ export default function HomeScreen() {
   const isVerified = status === 'verified';
   const isUnverified = status === 'unverified' || status === 'needs_id' || status === 'pending';
   const badgeLabel = isVerified ? 'Verified account' : isUnverified ? 'Unverified account' : 'Loading status...';
-  const badgeIcon = isVerified ? 'checkmark-circle' : isUnverified ? 'hourglass-outline' : 'refresh-outline';
+  const badgeIcon = isVerified ? 'checkmark-circle-outline' : isUnverified ? 'hourglass-outline' : 'refresh-outline';
   const subtitle = isVerified
     ? 'Your account is verified. You can now buy and sell with trusted people nearby.'
     : 'Your account is set up, but it is not verified yet. You can keep using the app while admin review is handled later.';
@@ -76,7 +77,7 @@ export default function HomeScreen() {
     <ScreenTransition style={styles.container}>
       <View style={styles.iconWrap}>
         <Ionicons
-          name={isVerified ? 'checkmark-circle' : 'shield-outline'}
+          name={isVerified ? 'checkmark-circle-outline' : 'shield-outline'}
           size={46}
           color={theme.primary}
         />
@@ -94,7 +95,7 @@ export default function HomeScreen() {
         activeOpacity={0.82}
       >
         <Text style={styles.continueText}>Continue to The MarketPlace</Text>
-        <Ionicons name="arrow-forward" size={18} color="#fff" />
+        <Ionicons name="arrow-forward-outline" size={18} color="#fff" />
       </TouchableOpacity>
       <TouchableOpacity style={styles.signOutButton} onPress={handleSignOut} activeOpacity={0.82}>
         <Text style={styles.signOutText}>Sign out</Text>

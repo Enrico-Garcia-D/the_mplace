@@ -1,14 +1,7 @@
 import React, { useCallback, useRef, useState } from "react";
-import {
-  View,
-  Text,
-  TouchableOpacity,
-  Image,
-  StyleSheet,
-  ActivityIndicator,
-  Dimensions,
-} from "react-native";
-import { Ionicons } from "@expo/vector-icons";
+import { View, TouchableOpacity, Image, StyleSheet, ActivityIndicator, Dimensions } from "react-native";
+import { Text } from "@/components/AppText";
+import Ionicons from "@expo/vector-icons/Ionicons";
 import Svg, { Ellipse, Defs, Mask, Rect } from "react-native-svg";
 import { CameraView, CameraType, useCameraPermissions } from "expo-camera";
 import { compressAndConvertToBase64 } from "@/services/storage";
@@ -197,7 +190,7 @@ export function SelfieStep({ onComplete, onBack, theme, styles }: SelfieStepProp
               style={local.backButton}
               activeOpacity={0.75}
             >
-              <Ionicons name="arrow-back" size={18} color={theme.text} />
+              <Ionicons name="arrow-back-outline" size={18} color={theme.text} />
               <Text style={[local.backButtonText, { color: theme.text }]}>Previous</Text>
             </TouchableOpacity>
           </View>
@@ -222,7 +215,7 @@ export function SelfieStep({ onComplete, onBack, theme, styles }: SelfieStepProp
               onPress={handleRetake}
               activeOpacity={0.75}
             >
-              <Ionicons name="refresh" size={16} color={theme.primary} />
+              <Ionicons name="refresh-outline" size={16} color={theme.primary} />
               <Text style={styles.galleryButtonText}>Retake</Text>
             </TouchableOpacity>
 
@@ -233,7 +226,7 @@ export function SelfieStep({ onComplete, onBack, theme, styles }: SelfieStepProp
                 activeOpacity={0.85}
               >
                 <Text style={styles.primaryButtonText}>Continue with this photo</Text>
-                <Ionicons name="checkmark" size={18} color="#fff" />
+                <Ionicons name="checkmark-outline" size={18} color="#fff" />
               </TouchableOpacity>
             )}
           </View>
@@ -251,7 +244,7 @@ export function SelfieStep({ onComplete, onBack, theme, styles }: SelfieStepProp
             style={local.backButton}
             activeOpacity={0.75}
           >
-            <Ionicons name="arrow-back" size={18} color={theme.text} />
+            <Ionicons name="arrow-back-outline" size={18} color={theme.text} />
             <Text style={[local.backButtonText, { color: theme.text }]}>Previous</Text>
           </TouchableOpacity>
         </View>

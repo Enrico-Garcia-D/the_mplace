@@ -1,26 +1,15 @@
-import React, { useMemo, useState, useEffect, useRef } from "react";
-import {
-  View,
-  Text,
-  TouchableOpacity,
-  StyleSheet,
-  ActivityIndicator,
-  Alert,
-  Image,
-  Platform,
-  Animated,
-  Easing,
-  Dimensions,
-} from "react-native";
+import React, { useMemo, useState, useEffect } from "react";
+import { View, TouchableOpacity, StyleSheet, ActivityIndicator, Alert, Image, Platform, Animated, Easing, Dimensions } from "react-native";
+import { Text } from "@/components/AppText";
 
-import { Ionicons } from "@expo/vector-icons";
+import Ionicons from "@expo/vector-icons/Ionicons";
 import {
   getGoogleSignInErrorMessage,
   signInWithGoogle,
 } from "../../services/auth";
-import { useThemeMode } from "../theme";
-import DefaultBackground from "../components/DefaultBackground";
-import ScreenTransition from "../components/ScreenTransition";
+import { useThemeMode } from "@/theme";
+import DefaultBackground from "@/components/DefaultBackground";
+import ScreenTransition from "@/components/ScreenTransition";
 
 const TMLogo = require("../../assets/images/TM-Logo.png");
 
@@ -40,9 +29,9 @@ export default function LoginScreen() {
   const styles = useMemo(() => getStyles(theme), [theme]);
   const [loading, setLoading] = useState(false);
 
-  const shimmerAnim = useRef(new Animated.Value(0)).current;
-  const shimmerAnim2 = useRef(new Animated.Value(0)).current;
-  const holoPulse = useRef(new Animated.Value(0)).current;
+  const [shimmerAnim] = useState(() => new Animated.Value(0));
+  const [shimmerAnim2] = useState(() => new Animated.Value(0));
+  const [holoPulse] = useState(() => new Animated.Value(0));
 
   const panelBackground = isDarkMode ? "rgba(13, 36, 69, 0.88)" : theme.card;
   const panelBorder = isDarkMode
@@ -219,7 +208,7 @@ export default function LoginScreen() {
 
             <View style={styles.idTopRow}>
               <Ionicons
-                name="shield-checkmark"
+                name="shield-checkmark-outline"
                 size={22}
                 color={theme.primary}
               />
@@ -239,7 +228,7 @@ export default function LoginScreen() {
                   <Text style={styles.checkIndexText}>1</Text>
                 </View>
                 <Ionicons
-                  name="checkmark-circle"
+                  name="checkmark-circle-outline"
                   size={17}
                   color={theme.primary}
                 />
@@ -253,7 +242,7 @@ export default function LoginScreen() {
                   <Text style={styles.checkIndexText}>2</Text>
                 </View>
                 <Ionicons
-                  name="checkmark-circle"
+                  name="checkmark-circle-outline"
                   size={17}
                   color={theme.primary}
                 />

@@ -1,5 +1,5 @@
 import { ActivityIndicator, View } from 'react-native';
-import { useTheme } from './theme';
+import { useTheme } from '@/theme';
 
 export default function Index() {
   const theme = useTheme();

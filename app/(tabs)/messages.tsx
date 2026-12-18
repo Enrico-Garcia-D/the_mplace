@@ -1,30 +1,24 @@
 import React, { useMemo, useState, useEffect } from "react";
-import {
-  View,
-  Text,
-  StyleSheet,
-  FlatList,
-  TouchableOpacity,
-  ListRenderItemInfo,
-} from "react-native";
+import { View, StyleSheet, FlatList, TouchableOpacity, ListRenderItemInfo } from "react-native";
+import { Text } from "@/components/AppText";
 import { useRouter } from "expo-router";
-import { Ionicons } from "@expo/vector-icons";
+import Ionicons from "@expo/vector-icons/Ionicons";
 import { Timestamp, doc, getDoc } from "firebase/firestore"; // Added doc, getDoc
 import { db } from "../../services/firebase";
 import {
   subscribeToConversations,
   Conversation,
 } from "../../services/chatService";
-import { useThemeMode } from "../theme";
-import { useAuthUid } from "../hooks/useAuthUid";
-import ScreenTransition from "../components/ScreenTransition";
+import { useThemeMode } from "@/theme";
+import { useAuthUid } from "@/hooks/useAuthUid";
+import ScreenTransition from "@/components/ScreenTransition";
 
 // ── Components ────────────────────────────────────────────────────────────────
 
 function VerificationOverlay({ status, theme, router }: { status: string, theme: any, router: any }) {
   const isPending = status === 'pending';
-  const glassBg = theme.background === '#061224' ? "rgba(11,29,54,0.92)" : "rgba(255,255,255,0.80)";
-  const glassBorder = theme.background === '#061224' ? "rgba(91,183,255,0.18)" : "rgba(203,213,225,0.92)";
+  const glassBg = theme.isDark ? "rgba(11,29,54,0.92)" : "rgba(255,255,255,0.80)";
+  const glassBorder = theme.isDark ? "rgba(91,183,255,0.18)" : "rgba(203,213,225,0.92)";
   
   return (
     <View style={[StyleSheet.absoluteFill, { 
@@ -57,7 +51,7 @@ function VerificationOverlay({ status, theme, router }: { status: string, theme:
           justifyContent: 'center',
           marginBottom: 16 
         }}>
-          <Ionicons name={isPending ? "hourglass" : "alert-circle-outline"} size={32} color={theme.primary} />
+          <Ionicons name={isPending ? "hourglass-outline" : "alert-circle-outline"} size={32} color={theme.primary} />
         </View>
         
         <Text style={{ fontSize: 20, fontWeight: '800', color: theme.text, textAlign: 'center', marginBottom: 8 }}>
@@ -258,10 +252,10 @@ const getStyles = (theme: any) =>
       alignItems: "center",
       padding: 14,
       marginBottom: 6,
-      backgroundColor: theme.background === '#061224' ? "rgba(11,29,54,0.90)" : "rgba(255,255,255,0.60)",
+      backgroundColor: theme.isDark ? "rgba(11,29,54,0.90)" : "rgba(255,255,255,0.60)",
       borderRadius: 6,
       borderWidth: 1,
-      borderColor: theme.background === '#061224' ? "rgba(91,183,255,0.16)" : "rgba(255,255,255,0.76)",
+      borderColor: theme.isDark ? "rgba(91,183,255,0.16)" : "rgba(255,255,255,0.76)",
       gap: 12,
       shadowColor: "#071a33",
       shadowOffset: { width: 0, height: 8 },
@@ -331,7 +325,7 @@ const getStyles = (theme: any) =>
     },
     unreadConversation: {
       borderLeftWidth: 4,
-      backgroundColor: theme.background === '#061224' ? "rgba(91,183,255,0.10)" : "rgba(15,118,110,0.10)",
+      backgroundColor: theme.isDark ? "rgba(91,183,255,0.10)" : "rgba(15,118,110,0.10)",
     },
     avatarText: {
       fontSize: 18,

@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 import { onAuthStateChanged } from "firebase/auth";
-import { auth } from "../../services/firebase";
+import { auth } from "@/services/firebase";
 
 export function useAuthUid() {
   const [uid, setUid] = useState<string | null>(() => auth.currentUser?.uid ?? null);

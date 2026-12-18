@@ -14,17 +14,9 @@
  */
 
 import React, { useMemo, useState, useCallback } from "react";
-import {
-  View,
-  Text,
-  StyleSheet,
-  TouchableOpacity,
-  Image,
-  Alert,
-  ActivityIndicator,
-  ScrollView,
-} from "react-native";
-import { Ionicons } from "@expo/vector-icons";
+import { View, StyleSheet, TouchableOpacity, Image, Alert, ActivityIndicator, ScrollView } from "react-native";
+import { Text } from "@/components/AppText";
+import Ionicons from "@expo/vector-icons/Ionicons";
 import { useRouter } from "expo-router";
 import * as ImagePicker from "expo-image-picker";
 
@@ -32,9 +24,9 @@ import { doc, updateDoc } from "firebase/firestore";
 import { db, auth } from "@/services/firebase";
 import { uploadGovernmentIdImagesToFirestore, updateUserProfilePhoto } from "@/services/storage";
 import { assessIdQuality } from "@/services/idQualityService";
-import { useTheme } from "../theme";
+import { useTheme } from "@/theme";
 
-import { CARD_RADIUS, IDScanFrame, TipsCard, SelfieStep } from "../../app/components/verification";
+import { CARD_RADIUS, IDScanFrame, TipsCard, SelfieStep } from "@/components/verification";
 
 const TMLogo = require("../../assets/images/TM-Logo.png");
 
@@ -48,7 +40,7 @@ const STEP_META = {
   front: {
     title: "Front of ID",
     subtitle: "Position the front side so all text and the photo are clearly visible.",
-    icon: "id-card" as const,
+    icon: "id-card-outline" as const,
     placeholder: "Tap below to capture or upload the front",
   },
   back: {
@@ -281,7 +273,7 @@ export default function IDUploadScreen() {
               <View style={styles.captureStatusBadge}>
                 {isScanComplete ? (
                   <>
-                    <Ionicons name="checkmark-circle" size={18} color="#16a34a" />
+                    <Ionicons name="checkmark-circle-outline" size={18} color="#16a34a" />
                     <Text style={styles.captureStatusText}>Scan complete</Text>
                   </>
                 ) : (
@@ -299,7 +291,7 @@ export default function IDUploadScreen() {
                 onPress={() => handleRetake(side)}
                 activeOpacity={0.75}
               >
-                <Ionicons name="refresh" size={16} color={theme.primary} />
+                <Ionicons name="refresh-outline" size={16} color={theme.primary} />
                 <Text style={styles.retakeButtonText}>Retake</Text>
               </TouchableOpacity>
             </View>
@@ -310,7 +302,7 @@ export default function IDUploadScreen() {
                 onPress={() => pickImage(side, "camera")}
                 activeOpacity={0.82}
               >
-                <Ionicons name="camera" size={20} color={theme.primaryText} />
+                <Ionicons name="camera-outline" size={20} color={theme.primaryText} />
                 <Text style={styles.captureButtonText}>Take photo</Text>
               </TouchableOpacity>
 
@@ -319,7 +311,7 @@ export default function IDUploadScreen() {
                 onPress={() => pickImage(side, "gallery")}
                 activeOpacity={0.82}
               >
-                <Ionicons name="images" size={18} color={theme.text} />
+                <Ionicons name="images-outline" size={18} color={theme.text} />
                 <Text style={styles.galleryButtonText}>From gallery</Text>
               </TouchableOpacity>
             </View>
@@ -336,7 +328,7 @@ export default function IDUploadScreen() {
               <Text style={styles.primaryButtonText}>
                 {side === "front" ? "Continue to back side" : "Continue to selfie"}
               </Text>
-              <Ionicons name="arrow-forward" size={18} color="#fff" />
+              <Ionicons name="arrow-forward-outline" size={18} color="#fff" />
             </TouchableOpacity>
           )}
         </>
@@ -376,7 +368,7 @@ export default function IDUploadScreen() {
                   style={styles.retakeButton}
                   activeOpacity={0.75}
                 >
-                  <Ionicons name="refresh" size={15} color={theme.primary} />
+                  <Ionicons name="refresh-outline" size={15} color={theme.primary} />
                   <Text style={styles.retakeButtonText}>Retake</Text>
                 </TouchableOpacity>
               </View>
@@ -404,7 +396,7 @@ export default function IDUploadScreen() {
                 style={styles.retakeButton}
                 activeOpacity={0.75}
               >
-                <Ionicons name="refresh" size={15} color={theme.primary} />
+                <Ionicons name="refresh-outline" size={15} color={theme.primary} />
                 <Text style={styles.retakeButtonText}>Retake</Text>
               </TouchableOpacity>
             </View>
@@ -418,7 +410,7 @@ export default function IDUploadScreen() {
         {submissionComplete ? (
           <View style={styles.successCard}>
             <View style={styles.successIconWrap}>
-              <Ionicons name="checkmark-circle" size={30} color="#16a34a" />
+              <Ionicons name="checkmark-circle-outline" size={30} color="#16a34a" />
             </View>
             <Text style={styles.successTitle}>Upload complete</Text>
             <Text style={styles.successBody}>{submissionNote}</Text>
@@ -429,7 +421,7 @@ export default function IDUploadScreen() {
               activeOpacity={0.85}
             >
               <Text style={styles.primaryButtonText}>Continue to welcome screen</Text>
-              <Ionicons name="arrow-forward" size={18} color="#fff" />
+              <Ionicons name="arrow-forward-outline" size={18} color="#fff" />
             </TouchableOpacity>
           </View>
         ) : (
@@ -444,7 +436,7 @@ export default function IDUploadScreen() {
                 <ActivityIndicator color="#fff" />
               ) : (
                 <>
-                  <Ionicons name="shield-checkmark" size={18} color="#fff" />
+                  <Ionicons name="shield-checkmark-outline" size={18} color="#fff" />
                   <Text style={styles.primaryButtonText}>Submit for review</Text>
                 </>
               )}
@@ -472,7 +464,7 @@ export default function IDUploadScreen() {
         <View style={styles.contentNoScroll}>
           <View style={styles.topBar}>
             <TouchableOpacity onPress={handleBack} style={styles.backButton}>
-              <Ionicons name="arrow-back" size={22} color={theme.text} />
+              <Ionicons name="arrow-back-outline" size={22} color={theme.text} />
             </TouchableOpacity>
 
             <View style={styles.brandRow}>
@@ -540,7 +532,7 @@ export default function IDUploadScreen() {
       <View style={styles.topBar}>
         {step !== "front" ? (
           <TouchableOpacity onPress={handleBack} style={styles.backButton}>
-            <Ionicons name="arrow-back" size={22} color={theme.text} />
+            <Ionicons name="arrow-back-outline" size={22} color={theme.text} />
           </TouchableOpacity>
         ) : (
           <View style={styles.backButton} />

@@ -1,22 +1,16 @@
 import React, { useEffect, useState, useMemo } from "react";
-import {
-  View,
-  Text,
-  StyleSheet,
-  ScrollView,
-  ActivityIndicator,
-  TouchableOpacity,
-} from "react-native";
-import { Ionicons } from "@expo/vector-icons";
+import { View, StyleSheet, ScrollView, ActivityIndicator, TouchableOpacity } from "react-native";
+import { Text } from "@/components/AppText";
+import Ionicons from "@expo/vector-icons/Ionicons";
 import { useRouter } from "expo-router";
 import {
   getReviewSummary,
   SellerReview,
   subscribeToSellerReviews,
-} from "./hooks/useReviews";
-import { useAuthUid } from "./hooks/useAuthUid";
-import { useTheme } from "./theme";
-import ScreenTransition from "./components/ScreenTransition";
+} from "@/hooks/useReviews";
+import { useAuthUid } from "@/hooks/useAuthUid";
+import { useTheme } from "@/theme";
+import ScreenTransition from "@/components/ScreenTransition";
 
 export default function ReviewsScreen() {
   const theme = useTheme();
@@ -52,7 +46,7 @@ export default function ReviewsScreen() {
           style={styles.backButton}
           onPress={() => router.back()}
         >
-          <Ionicons name="arrow-back" size={22} color={theme.text} />
+          <Ionicons name="arrow-back-outline" size={22} color={theme.text} />
         </TouchableOpacity>
         <Text style={styles.headerTitle}>My Reviews</Text>
         <View style={{ width: 40 }} />
@@ -60,7 +54,7 @@ export default function ReviewsScreen() {
 
       {isLoading ? (
         <View style={styles.loadingContainer}>
-          <ActivityIndicator size="large" color="#0f766e" />
+          <ActivityIndicator size="large" color={theme.primary} />
         </View>
       ) : reviews.length === 0 ? (
         <View style={styles.emptyContainer}>
@@ -127,7 +121,7 @@ export default function ReviewsScreen() {
               <View key={review.id} style={styles.reviewCard}>
                 <View style={styles.reviewHeader}>
                   <View style={styles.reviewerAvatar}>
-                    <Ionicons name="person" size={18} color="#0f766e" />
+                    <Ionicons name="person-outline" size={18} color={theme.primary} />
                   </View>
                   <View style={styles.reviewerInfo}>
                     <Text style={styles.reviewerName}>{review.buyerName}</Text>

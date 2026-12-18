@@ -1,20 +1,12 @@
 import React, { useEffect, useMemo, useRef, useState } from "react";
-import {
-  View,
-  Text,
-  StyleSheet,
-  TouchableOpacity,
-  ScrollView,
-  ActivityIndicator,
-  Image,
-  Alert,
-} from "react-native";
-import { Ionicons } from "@expo/vector-icons";
+import { View, StyleSheet, TouchableOpacity, ScrollView, ActivityIndicator, Image, Alert } from "react-native";
+import { Text } from "@/components/AppText";
+import Ionicons from "@expo/vector-icons/Ionicons";
 import * as ImagePicker from "expo-image-picker";
 import * as FileSystem from "expo-file-system/legacy";
 import { useRouter, useLocalSearchParams } from "expo-router";
-import { useTheme } from "../theme";
-import ScreenTransition from "../components/ScreenTransition";
+import { useTheme } from "@/theme";
+import ScreenTransition from "@/components/ScreenTransition";
 import {
   generateVisualSearchQuery,
   guessImageMimeType,
@@ -131,7 +123,7 @@ export default function VisualSearchScreen() {
       <View style={styles.screen}>
       <View style={styles.header}>
         <TouchableOpacity onPress={() => router.back()} style={styles.backBtn}>
-          <Ionicons name="chevron-back" size={24} color={theme.text} />
+          <Ionicons name="chevron-back-outline" size={24} color={theme.text} />
         </TouchableOpacity>
         <Text style={styles.title}>Find similar by picture</Text>
         <View style={{ width: 40 }} />
@@ -162,7 +154,7 @@ export default function VisualSearchScreen() {
               disabled={picking || searching}
               onPress={() => pickImage("camera")}
             >
-              <Ionicons name="camera" size={18} color={theme.primary} />
+              <Ionicons name="camera-outline" size={18} color={theme.primary} />
               <Text style={styles.secondaryBtnText}>Camera</Text>
             </TouchableOpacity>
 
@@ -185,7 +177,7 @@ export default function VisualSearchScreen() {
               <ActivityIndicator color="#fff" />
             ) : (
               <>
-                <Ionicons name="search" size={18} color="#fff" />
+                <Ionicons name="search-outline" size={18} color="#fff" />
                 <Text style={styles.primaryBtnText}>Search similar</Text>
               </>
             )}

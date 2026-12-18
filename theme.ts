@@ -9,48 +9,57 @@ import { useColorScheme } from "react-native";
 import AsyncStorage from "@react-native-async-storage/async-storage";
 
 export const lightTheme = {
-  background: "#f4f7fb",
+  isDark: false,
+  background: "#ffffff",
   surface: "#ffffff",
-  card: "#eef3f8",
-  text: "#0f172a",
-  subtext: "#475569",
-  muted: "#64748b",
-  border: "#cbd5e1",
+  card: "#f6f6f6",
+  text: "#111111",
+  subtext: "#525252",
+  muted: "#737373",
+  border: "#e8e8e8",
   primary: "#0f766e",
-  primarySoft: "#d9f0ec",
+  primarySoft: "#e8f3f1",
   primaryText: "#ffffff",
-  secondary: "#64748b",
+  secondary: "#737373",
   danger: "#dc2626",
   success: "#16a34a",
-  placeholder: "#94a3b8",
+  placeholder: "#a3a3a3",
   tabBarBackground: "#ffffff",
-  tabBarBorder: "#cbd5e1",
+  tabBarBorder: "#ececec",
   tabBarActive: "#0f766e",
-  tabBarInactive: "#64748b",
-  shadow: "#0f172a",
+  tabBarInactive: "#8a8a8a",
+  shadow: "#000000",
 };
 
-export const darkTheme = {
-  background: "#061224",
-  surface: "#0b1d36",
-  card: "#102642",
-  text: "#f8fafc",
-  subtext: "#cbd5e1",
-  muted: "#94a3b8",
-  border: "#1f3a5f",
-  primary: "#5bb7ff",
-  primarySoft: "rgba(91, 183, 255, 0.14)",
-  primaryText: "#071a33",
-  secondary: "#94a3b8",
+export const darkTheme: typeof lightTheme = {
+  isDark: true,
+  background: "#000000",
+  surface: "#0d0d0d",
+  card: "#161616",
+  text: "#f5f5f5",
+  subtext: "#b5b5b5",
+  muted: "#8a8a8a",
+  border: "#262626",
+  primary: "#0d9488",
+  primarySoft: "rgba(13, 148, 136, 0.16)",
+  primaryText: "#ffffff",
+  secondary: "#8a8a8a",
   danger: "#fda4af",
   success: "#4ade80",
-  placeholder: "#94a3b8",
-  tabBarBackground: "#061224",
-  tabBarBorder: "#1f3a5f",
-  tabBarActive: "#5bb7ff",
-  tabBarInactive: "#94a3b8",
-  shadow: "#000",
+  placeholder: "#737373",
+  tabBarBackground: "#000000",
+  tabBarBorder: "#1f1f1f",
+  tabBarActive: "#14b8a6",
+  tabBarInactive: "#737373",
+  shadow: "#000000",
 };
+
+export const fonts = {
+  regular: "Inter_400Regular",
+  semibold: "Inter_600SemiBold",
+} as const;
+
+export const radius = { sm: 8, md: 12, lg: 16 } as const;
 
 export type ThemeColors = typeof lightTheme;
 export type ThemeMode = "light" | "dark" | "automatic";

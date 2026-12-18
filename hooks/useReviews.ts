@@ -11,7 +11,7 @@ import {
   where,
   Unsubscribe,
 } from "firebase/firestore";
-import { db } from "../../services/firebase";
+import { db } from "@/services/firebase";
 
 export interface SellerReview {
   id: string;

@@ -1,7 +1,7 @@
 import { useState, useEffect } from "react";
 import { doc, onSnapshot } from "firebase/firestore";
 import { onAuthStateChanged } from "firebase/auth";
-import { auth, db } from "../../services/firebase";
+import { auth, db } from "@/services/firebase";
 
 export function useSavedItems() {
   const [savedIds, setSavedIds] = useState<string[]>([]);
