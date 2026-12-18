@@ -4,6 +4,11 @@ All notable changes to this project are documented here.
 
 ## Unreleased
 
+## 1.1.1 - 2026-12-18
+
+### Fixed
+- CI preview build failing in the CMake step: the workflow now uses JDK 17 (and Node 22).
+
 ## 1.1.0 - 2026-12-18
 
 ### Changed
