@@ -29,7 +29,7 @@ If the push is rejected, stop and tell the user. Don't force it. If CI fails, fi
 | 7 | .env.example | new `EXPO_PUBLIC_*` or function env var | lists it with a safe placeholder, no real values |
 | 8 | Firebase | rules or `functions/` changed | `firestore.rules`, `storage.rules` and `functions/` build; say plainly that deploying is a manual step |
 | 9 | Native rebuild | new native package, config plugin, permission or SDK change | tell the user `npm run android` (or an EAS build) is needed; JS-only changes are not |
-| 10 | CI | new secret, script, Node requirement | `.github/workflows/preview.yml` still matches (it runs Node 20) |
+| 10 | CI | new secret, script, Node requirement | `.github/workflows/preview.yml` still matches (it runs Node 22 and JDK 17) |
 | 11 | Clean code and folder | always | follows `docs/code-quality.md` |
 | 12 | docs/ | workflow or conventions changed | `docs/*.md` and `CLAUDE.md` updated |
 | 13 | Version | pushing | bumped and tagged per "Versioning" below |
